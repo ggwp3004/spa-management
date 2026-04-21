@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đăng nhập - Lotus Spa</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;background:#FAF7F2}
+
+/* ── LEFT PANEL ── */
+.left{
+  flex:1;
+  background:linear-gradient(160deg,#7D3528 0%,#4A1C12 55%,#2A0F08 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px;position:relative;overflow:hidden;
+}
+.left::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.brand-logo{
+  font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;
+  color:#C9A96E;letter-spacing:4px;margin-bottom:4px;position:relative;
+}
+.brand-tagline{color:rgba(255,255,255,0.4);font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:48px}
+.decor-line{width:60px;height:1px;background:linear-gradient(90deg,transparent,#C9A96E,transparent);margin-bottom:36px}
+
+/* Role switcher on left */
+.role-switch{
+  display:flex;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);
+  margin-bottom:32px;width:100%;max-width:340px;
+}
+.role-btn{
+  flex:1;padding:10px 8px;background:transparent;border:none;
+  color:rgba(255,255,255,0.45);font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.role-btn.active{background:rgba(201,169,110,0.2);color:#C9A96E}
+.role-btn:hover:not(.active){color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.05)}
+
+.feat-list{list-style:none;width:100%;max-width:340px}
+.feat-list li{
+  display:flex;align-items:center;gap:12px;
+  color:rgba(255,255,255,0.65);font-size:13px;margin-bottom:14px;
+}
+.feat-list li i{
+  width:34px;height:34px;border-radius:9px;
+  background:rgba(201,169,110,0.13);
+  display:flex;align-items:center;justify-content:center;
+  color:#C9A96E;font-size:14px;flex-shrink:0;
+}
+
+/* ── RIGHT PANEL ── */
+.right{
+  width:500px;display:flex;align-items:center;justify-content:center;
+  padding:56px 52px;background:#FAF7F2;
+}
+.form-box{width:100%}
+
+/* Tabs */
+.tab-row{
+  display:flex;background:#EDE4DC;border-radius:12px;padding:4px;
+  margin-bottom:32px;gap:2px;
+}
+.tab{
+  flex:1;padding:10px 6px;background:transparent;border:none;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  color:#8C7A72;cursor:pointer;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all 0.2s;
+}
+.tab.active{background:#fff;color:#7D3528;box-shadow:0 2px 8px rgba(125,53,40,0.12)}
+
+.form-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:#7D3528;margin-bottom:4px}
+.form-sub{color:#8C7A72;font-size:14px;margin-bottom:28px}
+
+/* Inputs */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:11px;font-weight:600;color:#3D2B1F;margin-bottom:7px;letter-spacing:0.5px;text-transform:uppercase}
+.input-wrap{position:relative}
+.input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#C9A96E;font-size:14px;pointer-events:none}
+.form-control{
+  width:100%;padding:12px 14px 12px 42px;
+  border:1.5px solid #EDE4DC;border-radius:12px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:#3D2B1F;
+  background:#fff;outline:none;transition:all 0.2s;
+}
+.form-control:focus{border-color:#C9736A;box-shadow:0 0 0 3px rgba(201,115,106,0.1)}
+.form-control.no-icon{padding-left:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Submit button */
+.btn-submit{
+  width:100%;padding:13px;margin-top:6px;
+  background:linear-gradient(135deg,#C9736A,#7D3528);
+  color:#fff;border:none;border-radius:12px;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(125,53,40,0.3)}
+.btn-submit:active{transform:translateY(0)}
+.btn-submit:disabled{opacity:0.7;cursor:not-allowed;transform:none}
+
+/* Error */
+.err-msg{
+  background:#FEE2E2;border:1px solid #FECACA;color:#991B1B;
+  padding:10px 14px;border-radius:10px;font-size:13px;
+  margin-bottom:14px;display:none;align-items:center;gap:8px;
+}
+
+/* Demo box */
+.demo-box{
+  margin-top:24px;padding:14px 18px;
+  background:#FDF9F5;border-radius:12px;border:1px solid #EDE4DC;
+}
+.demo-title{font-size:11px;font-weight:700;color:#8C7A72;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.demo-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;color:#3D2B1F;padding:5px 0;cursor:pointer;
+  border-radius:6px;padding:6px 8px;transition:background 0.15s;
+}
+.demo-row:hover{background:#EDE4DC}
+.demo-row span:last-child{font-family:monospace;color:#8C7A72;font-size:12px}
+
+/* Divider */
+.divider{
+  display:flex;align-items:center;gap:10px;margin:20px 0 0;
+  font-size:12px;color:#A08070;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#EDE4DC}
+
+/* Switch link */
+.switch-link{
+  text-align:center;font-size:13px;color:#8C7A72;
+  margin-top:14px;cursor:pointer;
+}
+.switch-link strong{color:#C9736A;cursor:pointer}
+.switch-link strong:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<!-- LEFT: Branding + Role Select -->
+<div class="left">
+  <div class="brand-logo">🌸 Lotus</div>
+  <div class="brand-tagline">Spa & Wellness</div>
+  <div class="decor-line"></div>
+
+  <!-- Role selector on left panel -->
+  <div class="role-switch" id="roleSwitch">
+    <button class="role-btn active" id="roleStaff" onclick="setRole('staff')">
+      <i class="fas fa-user-tie"></i> Nhân viên
+    </button>
+    <button class="role-btn" id="roleCustomer" onclick="setRole('customer')">
+      <i class="fas fa-user"></i> Khách hàng
+    </button>
+  </div>
+
+  <!-- Dynamic feature list -->
+  <ul class="feat-list" id="featList">
+    <li><i class="fas fa-calendar-check"></i> Quản lý lịch hẹn thông minh</li>
+    <li><i class="fas fa-users"></i> Hồ sơ khách hàng chi tiết</li>
+    <li><i class="fas fa-robot"></i> Chatbot AI hỗ trợ 24/7</li>
+    <li><i class="fas fa-chart-line"></i> Báo cáo doanh thu trực tiếp</li>
+    <li><i class="fas fa-spa"></i> Quản lý dịch vụ & nhân viên</li>
+  </ul>
+</div>
+
+<!-- RIGHT: Form -->
+<div class="right">
+  <div class="form-box">
+
+    <!-- TABS: chỉ hiện khi là khách hàng -->
+    <div class="tab-row" id="tabRow" style="display:none">
+      <button class="tab active" id="tabLogin" onclick="switchTab('login')">
+        <i class="fas fa-sign-in-alt"></i> Đăng nhập
+      </button>
+      <button class="tab" id="tabRegister" onclick="switchTab('register')">
+        <i class="fas fa-user-plus"></i> Đăng ký
+      </button>
+    </div>
+
+    <h1 class="form-title" id="formTitle">Đăng nhập</h1>
+    <p class="form-sub" id="formSub">Chào mừng trở lại! Vui lòng đăng nhập.</p>
+
+    <div class="err-msg" id="errMsg"><i class="fas fa-exclamation-circle"></i><span id="errText"></span></div>
+
+    <!-- ══════════════════════════════════
+         FORM A: NHÂN VIÊN / ADMIN
+    ═══════════════════════════════════ -->
+    <div id="formStaff">
+      <div class="form-group">
+        <label class="form-label">Tên đăng nhập</label>
+        <div class="input-wrap">
+          <i class="fas fa-user-tie"></i>
+          <input type="text" class="form-control" id="staffUser" placeholder="admin / receptionist"
+            onkeydown="if(event.key==='Enter')doStaffLogin()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" class="form-control" id="staffPwd" placeholder="Nhập mật khẩu"
+            onkeydown="if(event.key==='Enter')doStaffLogin()">
+        </div>
+      </div>
+      <button class="btn-submit" id="staffBtn" onclick="doStaffLogin()">
+        <i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống
+      </button>
+      <div class="demo-box">
+        <div class="demo-title">Tài khoản demo — nhấn để điền</div>
+        <div class="demo-row" onclick="fillStaff('admin','admin123')">
+          <span>👑 Quản trị viên</span><span>admin / admin123</span>
+        </div>
+        <div class="demo-row" onclick="fillStaff('receptionist','staff123')">
+          <span>🎀 Lễ tân</span><span>receptionist / staff123</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         FORM B: KHÁCH HÀNG - ĐĂNG NHẬP
+    ═══════════════════════════════════ -->
+    <div id="formCustomerLogin" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Số điện thoại hoặc Email</label>
+        <div class="input-wrap">
+          <i class="fas fa-mobile-alt"></i>
+          <input type="text" class="form-control" id="khLogin" placeholder="0901234567 hoặc email@..."
+            onkeydown="if(event.key==='Enter')doKhLogin()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" class="form-control" id="khPwd" placeholder="Nhập mật khẩu"
+            onkeydown="if(event.key==='Enter')doKhLogin()">
+        </div>
+      </div>
+      <button class="btn-submit" id="khLoginBtn" onclick="doKhLogin()">
+        <i class="fas fa-sign-in-alt"></i> Đăng nhập
+      </button>
+      <div class="demo-box">
+        <div class="demo-title">Tài khoản khách hàng demo — nhấn để điền</div>
+        <div class="demo-row" onclick="fillKh('0901000001','kh123456')">
+          <span>💎 Phạm Thị Thu (Diamond)</span><span>0901000001 / kh123456</span>
+        </div>
+        <div class="demo-row" onclick="fillKh('0901000002','kh123456')">
+          <span>🥇 Nguyễn Thị Ánh (Gold)</span><span>0902000002 / kh123456</span>
+        </div>
+      </div>
+      <div class="divider">hoặc</div>
+      <div class="switch-link">Chưa có tài khoản? <strong onclick="switchTab('register')">Đăng ký ngay</strong></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         FORM C: KHÁCH HÀNG - ĐĂNG KÝ
+    ═══════════════════════════════════ -->
+    <div id="formCustomerReg" style="display:none">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Họ và tên *</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" class="form-control" id="regName" placeholder="Nguyễn Thị A">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số điện thoại *</label>
+          <div class="input-wrap">
+            <i class="fas fa-phone"></i>
+            <input type="text" class="form-control" id="regPhone" placeholder="0901234567">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giới tính</label>
+          <select class="form-control no-icon" id="regGender">
+            <option value="female">Nữ</option>
+            <option value="male">Nam</option>
+            <option value="other">Khác</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Email</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" class="form-control" id="regEmail" placeholder="email@gmail.com (tuỳ chọn)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu *</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" class="form-control" id="regPwd" placeholder="Tối thiểu 6 ký tự">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Xác nhận mật khẩu *</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" class="form-control" id="regPwd2" placeholder="Nhập lại">
+          </div>
+        </div>
+      </div>
+      <button class="btn-submit" id="regBtn" onclick="doRegister()">
+        <i class="fas fa-user-plus"></i> Tạo tài khoản
+      </button>
+      <div class="switch-link" style="margin-top:16px;">Đã có tài khoản? <strong onclick="switchTab('login')">Đăng nhập</strong></div>
+    </div>
+
+  </div><!-- /form-box -->
+</div><!-- /right -->
+
+<script>
+// ── State ──
+let currentRole = 'staff';   // 'staff' | 'customer'
+let currentTab  = 'login';   // 'login' | 'register'
+
+const FEATS = {
+  staff: [
+    ['fa-calendar-check', 'Quản lý lịch hẹn thông minh'],
+    ['fa-users',          'Hồ sơ khách hàng chi tiết'],
+    ['fa-robot',          'Chatbot AI hỗ trợ 24/7'],
+    ['fa-chart-line',     'Báo cáo doanh thu trực tiếp'],
+    ['fa-spa',            'Quản lý dịch vụ & nhân viên'],
+  ],
+  customer: [
+    ['fa-calendar-plus',  'Đặt lịch online 24/7 dễ dàng'],
+    ['fa-list-check',     'Xem & quản lý lịch hẹn cá nhân'],
+    ['fa-star',           'Đánh giá dịch vụ & chuyên viên'],
+    ['fa-credit-card',    'Thanh toán trực tuyến an toàn'],
+    ['fa-robot',          'Tư vấn AI chatbot cá nhân hóa'],
+    ['fa-crown',          'Tích điểm & nâng hạng thành viên'],
+  ],
+};
+
+function setRole(role) {
+  currentRole = role;
+  // Role buttons
+  document.getElementById('roleStaff').classList.toggle('active', role==='staff');
+  document.getElementById('roleCustomer').classList.toggle('active', role==='customer');
+  // Feature list
+  document.getElementById('featList').innerHTML = FEATS[role]
+    .map(([ic,txt]) => `<li><i class="fas ${ic}"></i> ${txt}</li>`).join('');
+  // Show/hide tabs row
+  document.getElementById('tabRow').style.display = role==='customer' ? 'flex' : 'none';
+  // Reset error
+  hideErr();
+  // Show correct form
+  if(role==='staff') {
+    showForm('staff');
+    document.getElementById('formTitle').textContent = 'Đăng nhập';
+    document.getElementById('formSub').textContent = 'Dành cho nhân viên & quản trị viên.';
+  } else {
+    switchTab('login');
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+  hideErr();
+  if(tab==='login') {
+    showForm('customerLogin');
+    document.getElementById('formTitle').textContent = 'Đăng nhập';
+    document.getElementById('formSub').textContent = 'Chào mừng khách hàng trở lại!';
+  } else {
+    showForm('customerReg');
+    document.getElementById('formTitle').textContent = 'Tạo tài khoản';
+    document.getElementById('formSub').textContent = 'Đăng ký để đặt lịch & tích điểm thành viên!';
+  }
+}
+
+function showForm(which) {
+  const forms = ['Staff','CustomerLogin','CustomerReg'];
+  forms.forEach(f => document.getElementById('form'+f).style.display = f.toLowerCase()===which.toLowerCase() ? '' : 'none');
+}
+
+function showErr(msg) {
+  const el = document.getElementById('errMsg');
+  document.getElementById('errText').textContent = msg;
+  el.style.display = 'flex';
+}
+function hideErr() { document.getElementById('errMsg').style.display='none'; }
+
+// ── Fill demo accounts ──
+function fillStaff(u, p) {
+  document.getElementById('staffUser').value = u;
+  document.getElementById('staffPwd').value  = p;
+  document.getElementById('staffPwd').focus();
+}
+function fillKh(login, pwd) {
+  document.getElementById('khLogin').value = login;
+  document.getElementById('khPwd').value   = pwd;
+  document.getElementById('khPwd').focus();
+}
+
+// ── Login: Staff ──
+async function doStaffLogin() {
+  const username = document.getElementById('staffUser').value.trim();
+  const password = document.getElementById('staffPwd').value;
+  if(!username||!password){showErr('Vui lòng nhập đầy đủ thông tin!');return;}
+  const btn = document.getElementById('staffBtn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang xử lý...'; hideErr();
+  try {
+    const res = await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const d = await res.json();
+    if(d.success){
+      btn.innerHTML='<i class="fas fa-check"></i> Thành công!';
+      btn.style.background='linear-gradient(135deg,#059669,#047857)';
+      setTimeout(()=>location.href='/',600);
+    } else {
+      showErr(d.message||'Sai tên đăng nhập hoặc mật khẩu!');
+      btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống';
+    }
+  } catch(e){
+    showErr('Lỗi kết nối máy chủ!');
+    btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống';
+  }
+}
+
+// ── Login: Customer ──
+async function doKhLogin() {
+  const login = document.getElementById('khLogin').value.trim();
+  const password = document.getElementById('khPwd').value;
+  if(!login||!password){showErr('Vui lòng nhập đầy đủ thông tin!');return;}
+  const btn = document.getElementById('khLoginBtn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang đăng nhập...'; hideErr();
+  try {
+    const res = await fetch('/kh/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,password})});
+    const d = await res.json();
+    if(d.success){
+      btn.innerHTML='<i class="fas fa-check"></i> Thành công!';
+      btn.style.background='linear-gradient(135deg,#059669,#047857)';
+      setTimeout(()=>location.href='/kh/dashboard',600);
+    } else {
+      showErr(d.message||'Sai số điện thoại hoặc mật khẩu!');
+      btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập';
+    }
+  } catch(e){
+    showErr('Lỗi kết nối máy chủ!');
+    btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập';
+  }
+}
+
+// ── Register: Customer ──
+async function doRegister() {
+  const full_name = document.getElementById('regName').value.trim();
+  const phone     = document.getElementById('regPhone').value.trim();
+  const email     = document.getElementById('regEmail').value.trim();
+  const gender    = document.getElementById('regGender').value;
+  const password  = document.getElementById('regPwd').value;
+  const pwd2      = document.getElementById('regPwd2').value;
+  if(!full_name||!phone||!password){showErr('Vui lòng điền đầy đủ các trường bắt buộc (*)');return;}
+  if(password!==pwd2){showErr('Mật khẩu xác nhận không khớp!');return;}
+  if(password.length<6){showErr('Mật khẩu phải có ít nhất 6 ký tự!');return;}
+  const btn = document.getElementById('regBtn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang tạo tài khoản...'; hideErr();
+  try {
+    const res = await fetch('/kh/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name,phone,email,password,gender})});
+    const d = await res.json();
+    if(d.success){
+      btn.innerHTML='<i class="fas fa-check"></i> Tạo tài khoản thành công!';
+      btn.style.background='linear-gradient(135deg,#059669,#047857)';
+      setTimeout(()=>location.href='/kh/dashboard',700);
+    } else {
+      showErr(d.message||'Lỗi tạo tài khoản!');
+      btn.disabled=false; btn.innerHTML='<i class="fas fa-user-plus"></i> Tạo tài khoản';
+    }
+  } catch(e){
+    showErr('Lỗi kết nối máy chủ!');
+    btn.disabled=false; btn.innerHTML='<i class="fas fa-user-plus"></i> Tạo tài khoản';
+  }
+}
+
+// ── Init ──
+setRole('staff');
+
+// Auto-detect if redirected from /kh
+if(location.search.includes('mode=customer') || location.hash==='#customer'){
+  setRole('customer');
+}
+</script>
+</body>
+</html>

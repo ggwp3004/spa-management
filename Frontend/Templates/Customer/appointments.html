@@ -1,0 +1,85 @@
+{% extends "customer/base.html" %}
+{% block title %}Lịch hẹn của tôi{% endblock %}
+{% block page_title %}📋 Lịch hẹn của tôi{% endblock %}
+{% block topbar_right %}
+<div style="display:flex;gap:8px;">
+  {% for s,label in [('','Tất cả'),('pending','Chờ xác nhận'),('completed','Đã xong'),('cancelled','Đã hủy')] %}
+  <button class="btn btn-outline btn-sm status-tab {% if loop.index==1 %}active-tab{% endif %}"
+    onclick="filterStatus(this,'{{s}}')" style="border-radius:20px;">{{label}}</button>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block content %}
+<div id="aptList">
+  <div class="loading"><div class="spinner"></div></div>
+</div>
+<style>
+.active-tab{background:var(--rose)!important;border-color:var(--rose)!important;color:#fff!important;}
+.apt-card{background:var(--surface);border-radius:16px;padding:20px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:14px;display:flex;align-items:center;gap:16px;transition:box-shadow 0.2s;}
+.apt-card:hover{box-shadow:var(--shadow-lg);}
+</style>
+{% endblock %}
+{% block scripts %}
+<script>
+const SL={pending:'Chờ xác nhận',confirmed:'Đã xác nhận',in_progress:'Đang thực hiện',completed:'Hoàn thành',cancelled:'Đã hủy'};
+let currentStatus='';
+
+function filterStatus(btn,s){
+  document.querySelectorAll('.status-tab').forEach(b=>b.classList.remove('active-tab'));
+  btn.classList.add('active-tab'); currentStatus=s; loadApts();
+}
+
+async function loadApts(){
+  const params=currentStatus?`?status=${currentStatus}`:'';
+  const res=await fetch('/kh/api/appointments'+params);
+  const data=await res.json();
+  const el=document.getElementById('aptList');
+
+  if(!data.appointments.length){
+    el.innerHTML=`<div class="empty-state"><i class="fas fa-calendar-times"></i><h3>Không có lịch hẹn</h3><p>Hãy <a href="/kh/booking" style="color:var(--rose)">đặt lịch ngay</a> nhé!</p></div>`;
+    return;
+  }
+
+  el.innerHTML=data.appointments.map(a=>`
+    <div class="apt-card">
+      <div style="width:52px;height:52px;border-radius:13px;background:var(--gold-light);
+        display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">${a.category_icon||'💆'}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:15px;margin-bottom:2px;">${a.service_name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">
+          📅 ${a.appointment_date} · ⏰ ${a.start_time}–${a.end_time} · ⏱ ${a.duration}p
+          ${a.therapist_name?`· 👩‍⚕️ ${a.therapist_name}`:''}
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="badge badge-${a.status}">${SL[a.status]||a.status}</span>
+          <span class="badge badge-${a.payment_status==='paid'?'paid':'unpaid'}">${a.payment_status==='paid'?'✅ Đã TT':'💰 Chưa TT'}</span>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-weight:700;font-size:16px;color:var(--rose-dark);margin-bottom:8px;">${formatMoney(a.final_price)}</div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+          ${a.payment_status==='unpaid'&&!['cancelled','completed'].includes(a.status)?
+            `<a href="/kh/payment/${a.id}" class="btn btn-gold btn-sm"><i class="fas fa-credit-card"></i> Thanh toán</a>`:''}
+          ${a.status==='completed'&&!a.feedback_rating?
+            `<button class="btn btn-outline btn-sm" onclick="openReview(${a.id},'${a.service_name}')"><i class="fas fa-star"></i> Đánh giá</button>`:''}
+          ${['pending','confirmed'].includes(a.status)?
+            `<button class="btn btn-danger btn-sm" onclick="cancelApt(${a.id})"><i class="fas fa-times"></i> Hủy</button>`:''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function cancelApt(id){
+  if(!confirm('Bạn chắc chắn muốn hủy lịch hẹn này?')) return;
+  const res=await fetch(`/kh/api/appointments/${id}/cancel`,{method:'PUT'});
+  const d=await res.json();
+  if(d.success){showToast('Đã hủy lịch hẹn');loadApts();}
+  else showToast(d.message||'Không thể hủy','error');
+}
+
+function openReview(id,name){window.location.href='/kh/reviews?apt='+id;}
+
+loadApts();
+</script>
+{% endblock %}
