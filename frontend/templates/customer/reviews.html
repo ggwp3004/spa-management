@@ -1,0 +1,151 @@
+{% extends "customer/base.html" %}
+{% block title %}Đánh giá dịch vụ{% endblock %}
+{% block page_title %}⭐ Đánh giá dịch vụ{% endblock %}
+{% block content %}
+<div id="reviewList">
+  <div class="loading"><div class="spinner"></div></div>
+</div>
+
+<!-- Review modal -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⭐ Đánh giá dịch vụ</div>
+      <button class="modal-close" onclick="closeModal('reviewModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="reviewServiceInfo" style="background:var(--surface2);padding:12px 14px;border-radius:12px;margin-bottom:18px;font-size:14px;"></div>
+      <div class="form-group">
+        <label class="form-label">Đánh giá tổng thể *</label>
+        <div class="stars" id="starRow">
+          {% for i in range(1,6) %}
+          <span class="star" data-val="{{i}}" onclick="setRating({{i}})">★</span>
+          {% endfor %}
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="ratingLabel">Nhấn để chọn sao</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tiêu đề đánh giá</label>
+        <input type="text" class="form-control" id="reviewTitle" placeholder="VD: Dịch vụ tuyệt vời!">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nhận xét chi tiết</label>
+        <textarea class="form-control" id="reviewComment" rows="4" placeholder="Chia sẻ trải nghiệm của bạn..."></textarea>
+      </div>
+      <input type="hidden" id="reviewAptId">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('reviewModal')">Hủy</button>
+      <button class="btn btn-gold" onclick="submitReview()"><i class="fas fa-paper-plane"></i> Gửi đánh giá</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let selectedRating = 0;
+const RATING_LABELS = ['','Rất tệ 😞','Tệ 😕','Bình thường 😐','Tốt 😊','Tuyệt vời! 🤩'];
+
+function setRating(val) {
+  selectedRating = val;
+  document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('active', i < val));
+  document.getElementById('ratingLabel').textContent = RATING_LABELS[val];
+}
+
+async function loadReviews() {
+  const res = await fetch('/kh/api/reviews');
+  const data = await res.json();
+  const el = document.getElementById('reviewList');
+  const apts = data.appointments;
+
+  const reviewable = apts.filter(a => !a.review_id);
+  const reviewed   = apts.filter(a =>  a.review_id);
+
+  let html = '';
+
+  if (reviewable.length) {
+    html += `<h3 style="font-family:'Playfair Display',serif;font-size:18px;color:var(--rose-dark);margin-bottom:14px;">
+      ✍️ Chưa đánh giá (${reviewable.length})</h3>`;
+    html += reviewable.map(a => `
+      <div style="background:var(--surface);border-radius:16px;padding:18px 20px;
+        border:2px solid var(--gold-light);box-shadow:var(--shadow);margin-bottom:12px;
+        display:flex;align-items:center;gap:14px;">
+        <div style="width:46px;height:46px;border-radius:12px;background:var(--gold-light);
+          display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💆</div>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:15px;">${a.service_name}</div>
+          <div style="font-size:12px;color:var(--muted);">📅 ${a.appointment_date}
+            ${a.therapist_name?`· 👩‍⚕️ ${a.therapist_name}`:''}</div>
+        </div>
+        <button class="btn btn-gold btn-sm" onclick="openReviewModal(${a.id},'${a.service_name}','${a.appointment_date}')">
+          <i class="fas fa-star"></i> Đánh giá ngay
+        </button>
+      </div>`).join('');
+  }
+
+  if (reviewed.length) {
+    html += `<h3 style="font-family:'Playfair Display',serif;font-size:18px;color:var(--rose-dark);margin:20px 0 14px;">
+      ✅ Đã đánh giá (${reviewed.length})</h3>`;
+    html += reviewed.map(a => `
+      <div style="background:var(--surface);border-radius:16px;padding:18px 20px;
+        border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:12px;">
+        <div style="display:flex;align-items:flex-start;gap:14px;">
+          <div style="width:46px;height:46px;border-radius:12px;background:var(--surface2);
+            display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💆</div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:15px;">${a.service_name}</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">📅 ${a.appointment_date}</div>
+            <div style="color:#FBBF24;font-size:18px;margin-bottom:4px;">${'★'.repeat(a.rating)}${'☆'.repeat(5-a.rating)}</div>
+            ${a.comment?`<div style="font-size:13px;color:var(--text2);font-style:italic;">"${a.comment}"</div>`:''}
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">Đánh giá lúc: ${new Date(a.reviewed_at).toLocaleDateString('vi-VN')}</div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  if (!apts.length) {
+    html = `<div class="empty-state"><i class="fas fa-star"></i><h3>Chưa có lịch hẹn hoàn thành</h3>
+      <p>Hoàn thành lịch hẹn để có thể đánh giá dịch vụ!</p>
+      <a href="/kh/booking" class="btn btn-primary" style="margin-top:14px;">Đặt lịch ngay</a></div>`;
+  }
+  el.innerHTML = html;
+
+  // Auto-open if redirected with ?apt=
+  const params = new URLSearchParams(location.search);
+  const aptId = params.get('apt');
+  if(aptId) {
+    const a = reviewable.find(x=>x.id==aptId);
+    if(a) openReviewModal(a.id, a.service_name, a.appointment_date);
+  }
+}
+
+function openReviewModal(id, name, date) {
+  document.getElementById('reviewAptId').value = id;
+  document.getElementById('reviewServiceInfo').innerHTML = `<strong>${name}</strong> · 📅 ${date}`;
+  document.getElementById('reviewTitle').value = '';
+  document.getElementById('reviewComment').value = '';
+  selectedRating = 0;
+  document.querySelectorAll('.star').forEach(s=>s.classList.remove('active'));
+  document.getElementById('ratingLabel').textContent = 'Nhấn để chọn sao';
+  openModal('reviewModal');
+}
+
+async function submitReview() {
+  if(!selectedRating){showToast('Vui lòng chọn số sao đánh giá!','error');return;}
+  const res = await fetch('/kh/api/reviews', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      appointment_id: parseInt(document.getElementById('reviewAptId').value),
+      rating: selectedRating,
+      title: document.getElementById('reviewTitle').value,
+      comment: document.getElementById('reviewComment').value
+    })
+  });
+  const d = await res.json();
+  if(d.success){showToast('Cảm ơn bạn đã đánh giá! 🌸');closeModal('reviewModal');loadReviews();}
+  else showToast(d.message||'Lỗi gửi đánh giá','error');
+}
+
+loadReviews();
+</script>
+{% endblock %}

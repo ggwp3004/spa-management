@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Nhân viên - Lotus Spa{% endblock %}
+{% block page_title %}👩‍⚕️ Quản lý Nhân viên{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="openModal('addStaffModal')">
+  <i class="fas fa-user-plus"></i> Thêm nhân viên
+</button>
+{% endblock %}
+
+{% block content %}
+<div id="staffGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="addStaffModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👩‍⚕️ Thêm / Sửa nhân viên</div>
+      <button class="modal-close" onclick="closeModal('addStaffModal')">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <input id="st_name" class="form-control" placeholder="Họ tên">
+        <input id="st_phone" class="form-control" placeholder="SĐT">
+        <input id="st_email" class="form-control" placeholder="Email">
+        <input id="st_spec" class="form-control" placeholder="Chuyên môn">
+        <input id="st_exp" type="number" class="form-control" placeholder="Kinh nghiệm">
+      </div>
+      <textarea id="st_bio" class="form-control" rows="3" placeholder="Giới thiệu"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('addStaffModal')">Hủy</button>
+      <button class="btn-save" onclick="saveStaff()">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ===== BUTTON MODAL ===== */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.modal-footer button {
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* HỦY */
+.btn-cancel {
+  background: #f3f3f3;
+  border: 1px solid #ddd;
+  color: #666;
+}
+.btn-cancel:hover {
+  background: #e5e5e5;
+  color: #333;
+}
+
+/* LƯU */
+.btn-save {
+  background: linear-gradient(135deg, #c06c5c, #d98f7f);
+  border: none;
+  color: white;
+  box-shadow: 0 4px 12px rgba(192,108,92,0.3);
+}
+.btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(192,108,92,0.4);
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+async function loadStaff() {
+  const res = await fetch('/api/staff/');
+  const data = await res.json();
+  const grid = document.getElementById('staffGrid');
+
+  const COLORS = ['#E8C4B8','#A8D8EA','#D4B8E0','#B5E8C8','#FFD9A8'];
+
+  grid.innerHTML = data.staff.map((s, i) => {
+    const color = COLORS[i % COLORS.length];
+
+    return `
+    <div class="card" style="border-radius:18px;overflow:hidden;
+      box-shadow:0 8px 24px rgba(0,0,0,0.08);
+      transition:0.3s;"
+      onmouseenter="this.style.transform='translateY(-6px)'"
+      onmouseleave="this.style.transform=''">
+
+      <div style="height:80px;background:linear-gradient(135deg,${color}80,${color}30);position:relative;">
+        <div style="position:absolute;bottom:-28px;left:20px;
+          width:56px;height:56px;border-radius:50%;
+          background:${color};border:3px solid white;
+          display:flex;align-items:center;justify-content:center;
+          font-weight:bold;font-size:20px;">
+          ${s.full_name[0]}
+        </div>
+      </div>
+
+      <div style="padding:40px 20px 20px;">
+        <div style="font-weight:600;font-size:16px;">${s.full_name}</div>
+        <div style="color:#c06c5c;font-size:13px;margin-bottom:8px;">
+          ${s.specialization}
+        </div>
+
+        <div style="font-size:12px;color:#666;margin-bottom:10px;">
+          ${s.bio || ''}
+        </div>
+
+        <div style="display:flex;gap:10px;font-size:12px;margin-bottom:10px;">
+          <div style="background:#f5f5f5;padding:4px 10px;border-radius:20px;">
+            KN: ${s.experience_years}
+          </div>
+          <div style="background:#f5f5f5;padding:4px 10px;border-radius:20px;">
+            ⭐ ${s.rating || '5.0'}
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:#888;">📞 ${s.phone || ''}</div>
+
+        <div style="margin-top:12px;text-align:right;">
+          <button onclick="editStaff(${s.id})"
+            style="padding:7px 14px;border-radius:10px;
+            border:1px solid #c06c5c;background:white;color:#c06c5c;
+            cursor:pointer;transition:0.25s;font-size:12px;"
+            onmouseenter="this.style.background='#c06c5c';this.style.color='white'"
+            onmouseleave="this.style.background='white';this.style.color='#c06c5c'">
+            ✏️ Sửa
+          </button>
+        </div>
+      </div>
+    </div>
+    `;
+  }).join('');
+}
+
+async function saveStaff() {
+  const data = {
+    full_name: st_name.value,
+    phone: st_phone.value,
+    email: st_email.value,
+    specialization: st_spec.value,
+    experience_years: parseInt(st_exp.value) || 0,
+    bio: st_bio.value,
+  };
+
+  const url = window.editingId ? `/api/staff/${window.editingId}` : '/api/staff/';
+  const method = window.editingId ? 'PUT' : 'POST';
+
+  const res = await fetch(url, {
+    method: method,
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  });
+
+  if ((await res.json()).success) {
+    closeModal('addStaffModal');
+    loadStaff();
+    window.editingId = null;
+
+    st_name.value = '';
+    st_phone.value = '';
+    st_email.value = '';
+    st_spec.value = '';
+    st_exp.value = '';
+    st_bio.value = '';
+  }
+}
+
+async function editStaff(id) {
+  const res = await fetch('/api/staff/');
+  const data = await res.json();
+  const s = data.staff.find(x => x.id === id);
+
+  st_name.value = s.full_name;
+  st_phone.value = s.phone || '';
+  st_email.value = s.email || '';
+  st_spec.value = s.specialization;
+  st_exp.value = s.experience_years || 0;
+  st_bio.value = s.bio || '';
+
+  window.editingId = id;
+  openModal('addStaffModal');
+}
+
+loadStaff();
+
+</script>
+{% endblock %}

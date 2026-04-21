@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block title %}Lịch hẹn - Lotus Spa{% endblock %}
+{% block page_title %}📅 Quản lý Lịch hẹn{% endblock %}
+
+{% block topbar_actions %}
+<input type="date" id="dateFilter" class="form-control" style="width:160px;" onchange="loadAppointments()">
+<button class="btn btn-primary" onclick="openModal('addAptModal')">
+  <i class="fas fa-plus"></i> Đặt lịch mới
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- STATUS TABS -->
+<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+  <button class="btn btn-outline btn-sm status-tab active" data-status="" onclick="setStatusFilter(this,'')">Tất cả</button>
+  <button class="btn btn-outline btn-sm status-tab" data-status="pending" onclick="setStatusFilter(this,'pending')">⏳ Chờ xác nhận</button>
+  <button class="btn btn-outline btn-sm status-tab" data-status="confirmed" onclick="setStatusFilter(this,'confirmed')">✅ Đã xác nhận</button>
+  <button class="btn btn-outline btn-sm status-tab" data-status="in_progress" onclick="setStatusFilter(this,'in_progress')">🔄 Đang thực hiện</button>
+  <button class="btn btn-outline btn-sm status-tab" data-status="completed" onclick="setStatusFilter(this,'completed')">✔ Hoàn thành</button>
+  <button class="btn btn-outline btn-sm status-tab" data-status="cancelled" onclick="setStatusFilter(this,'cancelled')">✖ Đã hủy</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title" id="aptDateTitle">Lịch hẹn</div>
+    <span id="aptCount" style="font-size:13px;color:var(--muted);"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Khách hàng</th>
+          <th>Dịch vụ</th>
+          <th>Thời gian</th>
+          <th>Chuyên viên</th>
+          <th>Giá</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody id="aptTable">
+        <tr><td colspan="8"><div class="loading"><div class="spinner"></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD APPOINTMENT MODAL -->
+<div class="modal-overlay" id="addAptModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title">📅 Đặt lịch hẹn mới</div>
+      <button class="modal-close" onclick="closeModal('addAptModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Khách hàng *</label>
+          <input type="text" class="form-control" id="aptCustomerSearch" 
+            placeholder="Tìm theo tên hoặc SĐT..." oninput="searchCustomers(this.value)">
+          <div id="customerSuggestions" style="border:1px solid var(--border);border-radius:10px;
+            display:none;max-height:160px;overflow-y:auto;margin-top:4px;background:var(--surface);
+            box-shadow:var(--shadow);position:relative;z-index:10;"></div>
+          <input type="hidden" id="aptCustomerId">
+          <div id="selectedCustomer" style="margin-top:6px;font-size:12px;color:var(--sage);"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dịch vụ *</label>
+          <select class="form-control" id="aptServiceId" onchange="onServiceChange()">
+            <option value="">-- Chọn dịch vụ --</option>
+          </select>
+          <div id="serviceInfo" style="margin-top:6px;font-size:12px;color:var(--muted);"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ngày hẹn *</label>
+          <input type="date" class="form-control" id="aptDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giờ hẹn *</label>
+          <select class="form-control" id="aptTime">
+            <option value="">-- Chọn giờ --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Chuyên viên</label>
+          <select class="form-control" id="aptStaffId">
+            <option value="">-- Tự động phân công --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phương thức thanh toán</label>
+          <select class="form-control" id="aptPayment">
+            <option value="cash">Tiền mặt</option>
+            <option value="card">Thẻ ngân hàng</option>
+            <option value="transfer">Chuyển khoản</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Giảm giá (đ)</label>
+        <input type="number" class="form-control" id="aptDiscount" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ghi chú</label>
+        <textarea class="form-control" id="aptNotes" rows="2" placeholder="Yêu cầu đặc biệt, lưu ý..."></textarea>
+      </div>
+      <div id="aptSummary" style="background:var(--surface2);padding:14px 16px;border-radius:12px;border:1px solid var(--border);display:none;">
+        <div style="font-weight:600;margin-bottom:8px;color:var(--burgundy);">📋 Tóm tắt đặt lịch</div>
+        <div id="summaryContent" style="font-size:13px;line-height:2;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addAptModal')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveAppointment()">
+        <i class="fas fa-calendar-plus"></i> Xác nhận đặt lịch
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.status-tab.active { background:var(--rose); border-color:var(--rose); color:#fff; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let statusFilter = '';
+let servicesData = [];
+let staffData = [];
+
+const STATUS_LABELS = {
+  pending:'Chờ xác nhận', confirmed:'Đã xác nhận',
+  in_progress:'Đang thực hiện', completed:'Hoàn thành', cancelled:'Đã hủy'
+};
+const STATUS_ACTIONS = {
+  pending: [{label:'Xác nhận', status:'confirmed', cls:'btn-primary'}, {label:'Hủy', status:'cancelled', cls:'btn-danger'}],
+  confirmed: [{label:'Bắt đầu', status:'in_progress', cls:'btn-gold'}, {label:'Hủy', status:'cancelled', cls:'btn-danger'}],
+  in_progress: [{label:'Hoàn thành', status:'completed', cls:'btn-primary'}],
+};
+
+// Set today's date
+document.getElementById('dateFilter').value = new Date().toISOString().split('T')[0];
+
+function setStatusFilter(el, status) {
+  document.querySelectorAll('.status-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  statusFilter = status;
+  loadAppointments();
+}
+
+async function loadAppointments() {
+  const date = document.getElementById('dateFilter').value;
+  const params = new URLSearchParams({date, status:statusFilter, per_page:50});
+  
+  const res = await fetch(`/api/appointments/?${params}`);
+  const data = await res.json();
+  
+  const dt = new Date(date);
+  document.getElementById('aptDateTitle').textContent = 
+    `Lịch hẹn ngày ${dt.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long'})}`;
+  document.getElementById('aptCount').textContent = `${data.total} lịch hẹn`;
+  
+  const tbody = document.getElementById('aptTable');
+  if(data.appointments.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+      <i class="fas fa-calendar-times"></i><h3>Không có lịch hẹn nào</h3></div></td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = data.appointments.map((a,i) => {
+    const actions = STATUS_ACTIONS[a.status] || [];
+    const actionBtns = actions.map(ac => 
+      `<button class="btn ${ac.cls} btn-sm" onclick="updateStatus(${a.id},'${ac.status}')">${ac.label}</button>`
+    ).join('');
+    
+    return `
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">#${a.id}</td>
+      <td>
+        <div style="font-weight:500;">${a.customer_name}</div>
+        <div style="font-size:11px;color:var(--muted);">${a.customer_phone}</div>
+      </td>
+      <td>${a.service_name}</td>
+      <td>
+        <div style="font-size:13px;font-weight:500;">${a.start_time} – ${a.end_time}</div>
+        <div style="font-size:11px;color:var(--muted);">${a.duration} phút</div>
+      </td>
+      <td>${a.therapist_name||'<span style="color:var(--muted)">—</span>'}</td>
+      <td><strong>${new Intl.NumberFormat('vi-VN').format(a.final_price)}đ</strong></td>
+      <td><span class="badge badge-${a.status}">${STATUS_LABELS[a.status]}</span></td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">${actionBtns}
+          <button class="btn btn-outline btn-sm btn-icon" onclick="deleteApt(${a.id})" title="Xóa">
+            <i class="fas fa-trash" style="font-size:11px;"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function updateStatus(id, status) {
+  const res = await fetch(`/api/appointments/${id}/status`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({status})
+  });
+  const data = await res.json();
+  if(data.success) { showToast('Cập nhật trạng thái thành công'); loadAppointments(); }
+  else showToast('Lỗi cập nhật','error');
+}
+
+async function deleteApt(id) {
+  if(!confirm('Xóa lịch hẹn này?')) return;
+  const res = await fetch(`/api/appointments/${id}`, {method:'DELETE'});
+  if((await res.json()).success) { showToast('Đã xóa lịch hẹn'); loadAppointments(); }
+}
+
+// BOOKING FORM
+async function loadFormData() {
+  const [sRes, stRes] = await Promise.all([
+    fetch('/api/services/'), fetch('/api/staff/')
+  ]);
+  const sData = await sRes.json();
+  const stData = await stRes.json();
+  
+  servicesData = sData.services;
+  staffData = stData.staff;
+  
+  const sSelect = document.getElementById('aptServiceId');
+  sData.services.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${s.name} (${s.duration}ph - ${new Intl.NumberFormat('vi-VN').format(s.discount_price||s.price)}đ)`;
+    sSelect.appendChild(opt);
+  });
+  
+  const stSelect = document.getElementById('aptStaffId');
+  stData.staff.forEach(st => {
+    const opt = document.createElement('option');
+    opt.value = st.id;
+    opt.textContent = `${st.full_name} - ${st.specialization}`;
+    stSelect.appendChild(opt);
+  });
+  
+  // Time slots 8:00-20:30
+  const tSelect = document.getElementById('aptTime');
+  for(let h=8; h<21; h++) {
+    for(let m of [0,30]) {
+      const time = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      tSelect.innerHTML += `<option value="${time}">${time}</option>`;
+    }
+  }
+  tSelect.innerHTML += '<option value="21:00">21:00</option>';
+  
+  // Default to today
+  document.getElementById('aptDate').value = new Date().toISOString().split('T')[0];
+}
+
+let customerSearchTimer;
+function searchCustomers(q) {
+  clearTimeout(customerSearchTimer);
+  customerSearchTimer = setTimeout(async () => {
+    if(q.length < 2) { document.getElementById('customerSuggestions').style.display='none'; return; }
+    const res = await fetch(`/api/customers/?search=${q}&per_page=5`);
+    const data = await res.json();
+    const el = document.getElementById('customerSuggestions');
+    if(data.customers.length === 0) { el.style.display='none'; return; }
+    el.style.display = 'block';
+    el.innerHTML = data.customers.map(c => `
+      <div onclick="selectCustomer(${c.id},'${c.full_name}','${c.phone}')"
+        style="padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);"
+        onmouseenter="this.style.background='var(--surface2)'" onmouseleave="this.style.background=''">
+        <strong>${c.full_name}</strong> <span style="color:var(--muted);">${c.phone}</span>
+      </div>
+    `).join('');
+  }, 300);
+}
+
+function selectCustomer(id, name, phone) {
+  document.getElementById('aptCustomerId').value = id;
+  document.getElementById('aptCustomerSearch').value = `${name} (${phone})`;
+  document.getElementById('customerSuggestions').style.display = 'none';
+  document.getElementById('selectedCustomer').textContent = `✓ Đã chọn: ${name}`;
+  updateSummary();
+}
+
+function onServiceChange() {
+  const sid = document.getElementById('aptServiceId').value;
+  const service = servicesData.find(s => s.id == sid);
+  if(service) {
+    document.getElementById('serviceInfo').textContent = 
+      `⏱ ${service.duration} phút · 💰 ${new Intl.NumberFormat('vi-VN').format(service.discount_price||service.price)}đ`;
+  }
+  updateSummary();
+}
+
+function updateSummary() {
+  const cid = document.getElementById('aptCustomerId').value;
+  const sid = document.getElementById('aptServiceId').value;
+  const date = document.getElementById('aptDate').value;
+  const time = document.getElementById('aptTime').value;
+  
+  if(!cid||!sid||!date||!time) { document.getElementById('aptSummary').style.display='none'; return; }
+  
+  const service = servicesData.find(s => s.id == sid);
+  const price = service?.discount_price||service?.price||0;
+  const discount = parseFloat(document.getElementById('aptDiscount').value)||0;
+  
+  document.getElementById('aptSummary').style.display='block';
+  document.getElementById('summaryContent').innerHTML = `
+    <div><span style="color:var(--muted)">Dịch vụ:</span> <strong>${service?.name}</strong></div>
+    <div><span style="color:var(--muted)">Ngày giờ:</span> <strong>${date} lúc ${time}</strong></div>
+    <div><span style="color:var(--muted)">Thời gian:</span> <strong>${service?.duration} phút</strong></div>
+    <div><span style="color:var(--muted)">Giá:</span> <strong>${new Intl.NumberFormat('vi-VN').format(price)}đ</strong> ${discount>0?`(-${new Intl.NumberFormat('vi-VN').format(discount)}đ)`:''}</div>
+    <div style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px;">
+      <span style="color:var(--muted)">Thành tiền:</span> 
+      <strong style="color:var(--rose);font-size:16px;">${new Intl.NumberFormat('vi-VN').format(price-discount)}đ</strong>
+    </div>
+  `;
+}
+
+async function saveAppointment() {
+  const data = {
+    customer_id: document.getElementById('aptCustomerId').value,
+    service_id: document.getElementById('aptServiceId').value,
+    staff_id: document.getElementById('aptStaffId').value||null,
+    appointment_date: document.getElementById('aptDate').value,
+    start_time: document.getElementById('aptTime').value,
+    payment_method: document.getElementById('aptPayment').value,
+    discount: parseFloat(document.getElementById('aptDiscount').value)||0,
+    notes: document.getElementById('aptNotes').value
+  };
+  
+  if(!data.customer_id||!data.service_id||!data.appointment_date||!data.start_time) {
+    showToast('Vui lòng điền đầy đủ thông tin bắt buộc!', 'error'); return;
+  }
+  
+  const res = await fetch('/api/appointments/', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(data)
+  });
+  
+  if((await res.json()).success) {
+    showToast('Đặt lịch thành công! 🎉');
+    closeModal('addAptModal');
+    loadAppointments();
+  } else {
+    showToast('Lỗi đặt lịch!', 'error');
+  }
+}
+
+loadFormData();
+loadAppointments();
+</script>
+{% endblock %}

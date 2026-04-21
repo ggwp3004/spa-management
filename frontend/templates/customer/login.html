@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{% block title %}Lotus Spa - Khách hàng{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;min-height:100vh;display:flex;background:#FDF8F3}
+.left{
+  flex:1;
+  background:linear-gradient(160deg,#2C1810 0%,#6B2D1E 50%,#A84F4A 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px;position:relative;overflow:hidden;
+}
+.left::after{
+  content:'🌸';font-size:300px;position:absolute;right:-60px;bottom:-60px;
+  opacity:0.04;line-height:1;
+}
+.logo-wrap{text-align:center;margin-bottom:48px}
+.logo-emoji{font-size:56px;margin-bottom:8px}
+.logo-name{font-family:'Playfair Display',serif;font-size:36px;color:#C9A55A;letter-spacing:2px}
+.logo-sub{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+.feat-list{list-style:none}
+.feat-list li{display:flex;align-items:center;gap:14px;color:rgba(255,255,255,0.7);font-size:14px;margin-bottom:18px}
+.feat-list li i{width:38px;height:38px;border-radius:11px;background:rgba(201,165,90,0.15);display:flex;align-items:center;justify-content:center;color:#C9A55A;font-size:16px;flex-shrink:0}
+.right{width:460px;display:flex;align-items:center;justify-content:center;padding:48px 44px}
+.form-box{width:100%}
+.form-title{font-family:'Playfair Display',serif;font-size:32px;color:#A84F4A;margin-bottom:4px}
+.form-sub{font-size:14px;color:#A08070;margin-bottom:32px}
+.tab-row{display:flex;margin-bottom:28px;border-bottom:2px solid #EAD8CC}
+.tab-btn{flex:1;padding:10px;background:none;border:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;color:#A08070;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.2s}
+.tab-btn.active{color:#A84F4A;border-bottom-color:#A84F4A}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:11px;font-weight:700;color:#6B4C42;margin-bottom:6px;letter-spacing:0.5px;text-transform:uppercase}
+.input-wrap{position:relative}
+.input-wrap i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#C9A55A;font-size:14px}
+.form-control{width:100%;padding:12px 13px 12px 40px;border:1.5px solid #EAD8CC;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;color:#2C1810;background:#fff;outline:none;transition:all 0.2s}
+.form-control:focus{border-color:#D4706A;box-shadow:0 0 0 3px rgba(212,112,106,0.12)}
+.form-control.no-icon{padding-left:13px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#D4706A,#A84F4A);color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(168,79,74,0.35)}
+.err-msg{background:#FEE2E2;border:1px solid #FECACA;color:#991B1B;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}
+.hint{font-size:12px;color:#A08070;margin-top:20px;text-align:center}
+.hint strong{color:#D4706A;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="logo-wrap">
+    <div class="logo-emoji">🌸</div>
+    <div class="logo-name">Lotus Spa</div>
+    <div class="logo-sub">Wellness & Beauty</div>
+  </div>
+  <ul class="feat-list">
+    <li><i class="fas fa-calendar-plus"></i> Đặt lịch online 24/7, dễ dàng</li>
+    <li><i class="fas fa-eye"></i> Xem & quản lý lịch hẹn cá nhân</li>
+    <li><i class="fas fa-star"></i> Đánh giá dịch vụ & chuyên viên</li>
+    <li><i class="fas fa-credit-card"></i> Thanh toán trực tuyến an toàn</li>
+    <li><i class="fas fa-robot"></i> Tư vấn AI chatbot cá nhân hóa</li>
+    <li><i class="fas fa-crown"></i> Tích điểm & nâng hạng thành viên</li>
+  </ul>
+</div>
+
+<div class="right">
+  <div class="form-box">
+    <h1 class="form-title" id="formTitle">Đăng nhập</h1>
+    <p class="form-sub" id="formSub">Chào mừng bạn quay trở lại!</p>
+
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Đăng nhập</button>
+      <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Đăng ký</button>
+    </div>
+
+    <div class="err-msg" id="errMsg"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Số điện thoại hoặc Email</label>
+        <div class="input-wrap">
+          <i class="fas fa-user"></i>
+          <input type="text" class="form-control" id="loginId" placeholder="0901234567 hoặc email@..."
+            onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" class="form-control" id="loginPwd" placeholder="Nhập mật khẩu"
+            onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+      </div>
+      <button class="btn-submit" id="loginBtn" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> Đăng nhập
+      </button>
+      <div class="hint">Demo: SĐT <strong>0901000001</strong> / mật khẩu <strong>kh123456</strong></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Họ và tên *</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" class="form-control" id="regName" placeholder="Nguyễn Thị A">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số điện thoại *</label>
+          <div class="input-wrap">
+            <i class="fas fa-phone"></i>
+            <input type="text" class="form-control" id="regPhone" placeholder="0901234567">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giới tính</label>
+          <select class="form-control no-icon" id="regGender" style="padding-left:13px">
+            <option value="female">Nữ</option>
+            <option value="male">Nam</option>
+            <option value="other">Khác</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Email</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" class="form-control" id="regEmail" placeholder="email@gmail.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu *</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" class="form-control" id="regPwd" placeholder="Tối thiểu 6 ký tự">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Xác nhận mật khẩu *</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" class="form-control" id="regPwd2" placeholder="Nhập lại mật khẩu">
+          </div>
+        </div>
+      </div>
+      <button class="btn-submit" id="regBtn" onclick="doRegister()">
+        <i class="fas fa-user-plus"></i> Tạo tài khoản
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+  document.getElementById('loginForm').style.display = isLogin ? '' : 'none';
+  document.getElementById('registerForm').style.display = isLogin ? 'none' : '';
+  document.getElementById('formTitle').textContent = isLogin ? 'Đăng nhập' : 'Tạo tài khoản';
+  document.getElementById('formSub').textContent = isLogin ? 'Chào mừng bạn quay trở lại!' : 'Đăng ký để trải nghiệm đầy đủ dịch vụ';
+  document.getElementById('errMsg').style.display = 'none';
+}
+
+async function doLogin() {
+  const login = document.getElementById('loginId').value.trim();
+  const password = document.getElementById('loginPwd').value;
+  const err = document.getElementById('errMsg');
+  const btn = document.getElementById('loginBtn');
+  if(!login||!password){showErr('Vui lòng nhập đầy đủ thông tin!');return;}
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang đăng nhập...';
+  err.style.display='none';
+  try {
+    const res = await fetch('/kh/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,password})});
+    const data = await res.json();
+    if(data.success){ btn.innerHTML='<i class="fas fa-check"></i> Thành công!'; btn.style.background='#065F46'; setTimeout(()=>window.location.href='/kh/dashboard',500); }
+    else { showErr(data.message||'Sai thông tin đăng nhập!'); btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập'; }
+  } catch(e){ showErr('Lỗi kết nối!'); btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập'; }
+}
+
+async function doRegister() {
+  const full_name=document.getElementById('regName').value.trim();
+  const phone=document.getElementById('regPhone').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const gender=document.getElementById('regGender').value;
+  const password=document.getElementById('regPwd').value;
+  const pwd2=document.getElementById('regPwd2').value;
+  const btn=document.getElementById('regBtn');
+  if(!full_name||!phone||!password){showErr('Vui lòng điền đầy đủ các trường bắt buộc!');return;}
+  if(password!==pwd2){showErr('Mật khẩu xác nhận không khớp!');return;}
+  if(password.length<6){showErr('Mật khẩu phải có ít nhất 6 ký tự!');return;}
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang tạo tài khoản...';
+  try {
+    const res=await fetch('/kh/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name,phone,email,password,gender})});
+    const data=await res.json();
+    if(data.success){ btn.innerHTML='<i class="fas fa-check"></i> Thành công!'; btn.style.background='#065F46'; setTimeout(()=>window.location.href='/kh/dashboard',500); }
+    else { showErr(data.message||'Lỗi đăng ký!'); btn.disabled=false; btn.innerHTML='<i class="fas fa-user-plus"></i> Tạo tài khoản'; }
+  } catch(e){ showErr('Lỗi kết nối!'); btn.disabled=false; btn.innerHTML='<i class="fas fa-user-plus"></i> Tạo tài khoản'; }
+}
+
+function showErr(msg){ const e=document.getElementById('errMsg'); e.textContent=msg; e.style.display='block'; }
+</script>
+</body>
+</html>

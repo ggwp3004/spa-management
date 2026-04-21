@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spa Harmony - Quản lý & AI Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .spa-gradient { background: linear-gradient(135deg, #0f766e, #ec4899); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="spa-gradient text-white p-4 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <i class="fas fa-spa"></i> Spa Harmony
+            </h1>
+            <!-- Menu theo role -->
+            {% if current_user.is_authenticated %}
+                <div class="flex gap-6 text-sm">
+                    {% if current_user.role == 'admin' or current_user.role == 'staff' %}
+                    <a href="{{ url_for('main.dashboard') }}" class="hover:underline">Dashboard</a>
+                    {% endif %}
+                    <a href="{{ url_for('booking.index') }}" class="hover:underline">Đặt lịch</a>
+                    <a href="{{ url_for('main.services') }}" class="hover:underline">Dịch vụ</a>
+                    <a href="#" onclick="toggleChat()" class="hover:underline">💬 Chat AI</a>
+                    <a href="{{ url_for('auth.logout') }}" class="hover:underline">Đăng xuất</a>
+                </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto p-6">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Chatbot Widget -->
+    {% include 'chat_widget.html' %}
+
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>

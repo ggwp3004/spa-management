@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Lotus Spa Management{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --cream: #FAF7F2;
+  --blush: #E8C4B8;
+  --rose: #C9736A;
+  --burgundy: #7D3528;
+  --sage: #8FAF8A;
+  --gold: #C9A96E;
+  --dark: #1A1208;
+  --text: #3D2B1F;
+  --muted: #8C7A72;
+  --surface: #FFFFFF;
+  --surface2: #FDF9F5;
+  --border: #EDE4DC;
+  --shadow: 0 4px 24px rgba(125,53,40,0.08);
+  --shadow-lg: 0 12px 48px rgba(125,53,40,0.14);
+  --radius: 16px;
+  --sidebar-w: 260px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { 
+  font-family: 'DM Sans', sans-serif; 
+  background: var(--cream); 
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed; left:0; top:0; bottom:0;
+  width: var(--sidebar-w);
+  background: linear-gradient(160deg, var(--burgundy) 0%, #4A1C12 100%);
+  display: flex; flex-direction:column;
+  z-index: 100;
+  box-shadow: 4px 0 32px rgba(0,0,0,0.15);
+}
+.sidebar-logo {
+  padding: 28px 24px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-logo .logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 600;
+  color: var(--gold); letter-spacing: 1px;
+  line-height: 1.2;
+}
+.sidebar-logo .logo-sub {
+  font-size: 11px; color: rgba(255,255,255,0.5);
+  letter-spacing: 2px; text-transform:uppercase;
+  margin-top: 2px;
+}
+.sidebar-user {
+  padding: 16px 24px;
+  display: flex; align-items:center; gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.user-avatar {
+  width: 36px; height: 36px; border-radius:50%;
+  background: var(--blush);
+  display:flex; align-items:center; justify-content:center;
+  font-size: 14px; color: var(--burgundy); font-weight:600;
+}
+.user-info .name { color:#fff; font-size:13px; font-weight:500; }
+.user-info .role { color: rgba(255,255,255,0.45); font-size:11px; text-transform:capitalize; }
+
+.sidebar-nav { flex:1; padding: 16px 0; overflow-y:auto; }
+.nav-section { padding: 8px 24px 4px; font-size:10px; color:rgba(255,255,255,0.35); letter-spacing:2px; text-transform:uppercase; }
+.nav-item {
+  display:flex; align-items:center; gap:12px;
+  padding: 11px 24px; color:rgba(255,255,255,0.65);
+  cursor:pointer; transition: all 0.2s; font-size:14px;
+  text-decoration:none; border-left: 3px solid transparent;
+}
+.nav-item i { width:18px; text-align:center; font-size:15px; }
+.nav-item:hover { color:#fff; background:rgba(255,255,255,0.06); }
+.nav-item.active { 
+  color: var(--gold); background:rgba(201,169,110,0.12);
+  border-left-color: var(--gold);
+}
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.logout-btn {
+  display:flex; align-items:center; gap:10px;
+  color:rgba(255,255,255,0.5); font-size:13px;
+  text-decoration:none; transition:color 0.2s;
+}
+.logout-btn:hover { color: #ff9999; }
+
+/* MAIN CONTENT */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display:flex; flex-direction:column;
+}
+.topbar {
+  background: var(--surface);
+  padding: 16px 32px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top:0; z-index:50;
+  box-shadow: 0 1px 12px rgba(0,0,0,0.04);
+}
+.page-title { 
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; color: var(--burgundy); font-weight:600;
+}
+.topbar-actions { display:flex; align-items:center; gap:12px; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:7px;
+  padding: 9px 18px; border-radius:10px; border:none;
+  font-family: 'DM Sans', sans-serif; font-size:13px; font-weight:500;
+  cursor:pointer; transition:all 0.2s; text-decoration:none;
+}
+.btn-primary { background: var(--rose); color:#fff; }
+.btn-primary:hover { background: var(--burgundy); transform:translateY(-1px); box-shadow: 0 4px 12px rgba(201,115,106,0.35); }
+.btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--text); }
+.btn-outline:hover { border-color:var(--rose); color:var(--rose); }
+.btn-gold { background: var(--gold); color:#fff; }
+.btn-gold:hover { background: #B8924A; }
+.btn-danger { background: #E05252; color:#fff; }
+.btn-danger:hover { background: #C03838; }
+.btn-sm { padding:6px 12px; font-size:12px; border-radius:8px; }
+.btn-icon { padding:9px; border-radius:9px; }
+
+.content { padding: 28px 32px; flex:1; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size:18px; font-weight:600; color: var(--burgundy);
+}
+.card-body { padding:24px; }
+
+/* STATS GRID */
+.stats-grid {
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; margin-bottom:28px;
+}
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position:relative; overflow:hidden;
+}
+.stat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: linear-gradient(90deg, var(--rose), var(--gold));
+}
+.stat-label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.stat-value { font-size:28px; font-weight:600; color:var(--text); font-family:'Cormorant Garamond',serif; }
+.stat-change { font-size:12px; margin-top:6px; display:flex; align-items:center; gap:4px; }
+.stat-change.up { color: var(--sage); }
+.stat-change.down { color: #E05252; }
+.stat-icon { 
+  position:absolute; right:20px; top:50%; transform:translateY(-50%);
+  font-size:32px; opacity:0.08; color: var(--burgundy);
+}
+
+/* TABLE */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th { 
+  padding: 12px 16px; text-align:left;
+  font-size:11px; font-weight:600; text-transform:uppercase;
+  letter-spacing:1px; color:var(--muted);
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+td { 
+  padding: 14px 16px; font-size:14px; color:var(--text);
+  border-bottom: 1px solid var(--border);
+  vertical-align:middle;
+}
+tr:last-child td { border-bottom:none; }
+tr:hover td { background: var(--surface2); }
+
+/* BADGES */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 10px; border-radius:20px; font-size:11px; font-weight:500;
+}
+.badge-pending { background:#FEF3C7; color:#92400E; }
+.badge-confirmed { background:#DBEAFE; color:#1E40AF; }
+.badge-in_progress { background:#EDE9FE; color:#6D28D9; }
+.badge-completed { background:#D1FAE5; color:#065F46; }
+.badge-cancelled { background:#FEE2E2; color:#991B1B; }
+.badge-standard { background:#F3F4F6; color:#374151; }
+.badge-silver { background:#E5E7EB; color:#374151; }
+.badge-gold { background:#FEF3C7; color:#92400E; }
+.badge-diamond { background:#EDE9FE; color:#5B21B6; }
+
+/* FORMS */
+.form-group { margin-bottom:16px; }
+.form-label { display:block; font-size:13px; font-weight:500; color:var(--text); margin-bottom:6px; }
+.form-control {
+  width:100%; padding:10px 14px;
+  border:1.5px solid var(--border); border-radius:10px;
+  font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text);
+  background:var(--surface); outline:none;
+  transition:border-color 0.2s;
+}
+.form-control:focus { border-color: var(--rose); box-shadow:0 0 0 3px rgba(201,115,106,0.12); }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+/* MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:1000;
+  background:rgba(26,18,8,0.5); backdrop-filter:blur(4px);
+  align-items:center; justify-content:center;
+}
+.modal-overlay.active { display:flex; }
+.modal {
+  background:var(--surface); border-radius:20px; 
+  width:90%; max-width:560px; max-height:90vh; overflow-y:auto;
+  box-shadow: var(--shadow-lg); animation: slideUp 0.25s ease;
+}
+.modal-lg { max-width: 720px; }
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.modal-header {
+  padding:24px 28px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.modal-title { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--burgundy); font-weight:600; }
+.modal-close { background:none; border:none; font-size:20px; color:var(--muted); cursor:pointer; padding:4px; }
+.modal-body { padding:24px 28px; }
+.modal-footer { padding:16px 28px 24px; display:flex; gap:10px; justify-content:flex-end; }
+
+/* SEARCH BAR */
+.search-bar {
+  display:flex; align-items:center; gap:4px;
+  background:var(--surface2); border:1.5px solid var(--border);
+  border-radius:10px; padding:8px 14px;
+  transition:border-color 0.2s;
+}
+.search-bar:focus-within { border-color:var(--rose); }
+.search-bar i { color:var(--muted); font-size:14px; }
+.search-bar input { border:none; background:none; outline:none; font-size:14px; color:var(--text); width:200px; }
+
+/* TOAST */
+.toast-container { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+.toast {
+  padding:12px 18px; border-radius:12px; font-size:14px; font-weight:500;
+  box-shadow: var(--shadow-lg); animation: toastIn 0.3s ease;
+  display:flex; align-items:center; gap:8px; min-width:260px;
+}
+.toast-success { background:#065F46; color:#fff; }
+.toast-error { background:#991B1B; color:#fff; }
+.toast-info { background:var(--burgundy); color:#fff; }
+@keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--blush); border-radius:3px; }
+
+/* LOADING */
+.loading { display:flex; align-items:center; justify-content:center; padding:60px; }
+.spinner {
+  width:36px; height:36px; border-radius:50%;
+  border:3px solid var(--border);
+  border-top-color: var(--rose);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Empty state */
+.empty-state { text-align:center; padding:60px 20px; }
+.empty-state i { font-size:48px; color:var(--blush); margin-bottom:16px; }
+.empty-state h3 { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--muted); }
+
+/* Pagination */
+.pagination { display:flex; align-items:center; gap:6px; justify-content:center; margin-top:20px; }
+.page-btn {
+  width:36px; height:36px; border-radius:8px; border:1.5px solid var(--border);
+  background:none; cursor:pointer; font-size:13px; color:var(--text);
+  display:flex; align-items:center; justify-content:center; transition:all 0.15s;
+}
+.page-btn.active { background:var(--rose); border-color:var(--rose); color:#fff; }
+.page-btn:hover:not(.active) { border-color:var(--rose); color:var(--rose); }
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">🌸 Lotus Spa</div>
+    <div class="logo-sub">Management System</div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">{{ user.full_name[0] if user.full_name else 'A' }}</div>
+    <div class="user-info">
+      <div class="name">{{ user.full_name }}</div>
+      <div class="role">{{ user.role }}</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Tổng quan</div>
+    <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+      <i class="fas fa-chart-pie"></i> Dashboard
+    </a>
+    <div class="nav-section">Quản lý</div>
+    <a href="/appointments-page" class="nav-item {% if 'appointments' in request.path %}active{% endif %}">
+      <i class="fas fa-calendar-check"></i> Lịch hẹn
+    </a>
+    <a href="/customers-page" class="nav-item {% if 'customers' in request.path %}active{% endif %}">
+      <i class="fas fa-users"></i> Khách hàng
+    </a>
+    <a href="/services-page" class="nav-item {% if 'services' in request.path %}active{% endif %}">
+      <i class="fas fa-spa"></i> Dịch vụ
+    </a>
+    <a href="/staff-page" class="nav-item {% if 'staff' in request.path %}active{% endif %}">
+      <i class="fas fa-user-nurse"></i> Nhân viên
+    </a>
+    <a href="/reviews-page" class="nav-item {% if 'reviews' in request.path %}active{% endif %}">
+      <i class="fas fa-star"></i> Đánh giá
+    </a>
+    <div class="nav-section">Phân tích</div>
+    <a href="/reports-page" class="nav-item {% if 'reports' in request.path %}active{% endif %}">
+      <i class="fas fa-chart-bar"></i> Báo cáo
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/auth/logout" class="logout-btn">
+      <i class="fas fa-sign-out-alt"></i> Đăng xuất
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+    <div class="topbar-actions">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Tìm kiếm..." id="globalSearch">
+      </div>
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </div>
+  <div class="content">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- CHATBOT BUTTON -->
+<div id="chatbotBtn" onclick="toggleChatbot()" style="
+  position:fixed; bottom:28px; right:28px; z-index:900;
+  width:56px; height:56px; border-radius:50%;
+  background:linear-gradient(135deg,var(--rose),var(--burgundy));
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; box-shadow:0 4px 20px rgba(125,53,40,0.35);
+  transition:transform 0.2s;
+" onmouseenter="this.style.transform='scale(1.1)'" onmouseleave="this.style.transform='scale(1)'">
+  <i class="fas fa-robot" style="color:#fff;font-size:22px;"></i>
+  <span style="position:absolute;top:-4px;right:-4px;background:var(--gold);color:#fff;
+    border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:600;">AI</span>
+</div>
+
+<!-- CHATBOT PANEL -->
+<div id="chatbotPanel" style="
+  display:none; position:fixed; bottom:96px; right:28px; z-index:901;
+  width:380px; height:520px;
+  background:var(--surface); border-radius:20px;
+  box-shadow:var(--shadow-lg); border:1px solid var(--border);
+  flex-direction:column; overflow:hidden;
+">
+  <div style="padding:16px 20px; background:linear-gradient(135deg,var(--rose),var(--burgundy)); 
+    display:flex; align-items:center; gap:12px;">
+    <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);
+      display:flex;align-items:center;justify-content:center;">
+      <i class="fas fa-robot" style="color:#fff;font-size:16px;"></i>
+    </div>
+    <div>
+      <div style="color:#fff;font-weight:600;font-size:15px;">Lotus AI Assistant</div>
+      <div style="color:rgba(255,255,255,0.7);font-size:11px;">● Trực tuyến 24/7</div>
+    </div>
+    <button onclick="toggleChatbot()" style="margin-left:auto;background:rgba(255,255,255,0.15);
+      border:none;border-radius:8px;color:#fff;padding:6px 10px;cursor:pointer;font-size:14px;">✕</button>
+  </div>
+  <div id="chatMessages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0;">
+    <div style="display:flex;gap:10px;align-items:flex-start;">
+      <div style="width:28px;height:28px;border-radius:50%;background:var(--blush);
+        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas fa-robot" style="font-size:12px;color:var(--burgundy);"></i>
+      </div>
+      <div style="background:var(--surface2);padding:10px 14px;border-radius:0 12px 12px 12px;
+        font-size:13px;max-width:85%;line-height:1.5;border:1px solid var(--border);">
+        🌸 Xin chào! Tôi là trợ lý AI của <strong>Lotus Spa</strong>. Tôi có thể giúp bạn tư vấn dịch vụ, đặt lịch và giải đáp thắc mắc!
+      </div>
+    </div>
+  </div>
+  <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;">
+    <input id="chatInput" type="text" placeholder="Nhập tin nhắn..." 
+      style="flex:1;border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;
+        font-size:13px;outline:none;font-family:'DM Sans',sans-serif;"
+      onkeydown="if(event.key==='Enter')sendChat()"
+      onfocus="this.style.borderColor='var(--rose)'"
+      onblur="this.style.borderColor='var(--border)'">
+    <button onclick="sendChat()" style="background:var(--rose);border:none;border-radius:10px;
+      color:#fff;width:38px;height:38px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;">
+      <i class="fas fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+
+<script>
+// Toast
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':type==='error'?'times-circle':'info-circle'}"></i> ${msg}`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// Modal helpers
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('active');
+  }
+});
+
+// Format currency
+function formatCurrency(n) {
+  return new Intl.NumberFormat('vi-VN').format(n) + 'đ';
+}
+
+// Format date
+function formatDate(d) {
+  if(!d) return '';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('vi-VN');
+}
+
+// Chatbot
+let chatHistory = [];
+let chatSessionId = null;
+
+function toggleChatbot() {
+  const panel = document.getElementById('chatbotPanel');
+  panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+  if(panel.style.display === 'flex') {
+    document.getElementById('chatInput').focus();
+  }
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  
+  input.value = '';
+  appendChatMsg('user', msg);
+  chatHistory.push({role:'user', content:msg});
+  
+  // Typing indicator
+  const typingId = 'typing-' + Date.now();
+  appendTyping(typingId);
+  
+  try {
+    const res = await fetch('/api/chatbot/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        message: msg,
+        session_id: chatSessionId,
+        history: chatHistory.slice(-10)
+      })
+    });
+    const data = await res.json();
+    document.getElementById(typingId)?.remove();
+    
+    if(data.success) {
+      chatSessionId = data.session_id;
+      appendChatMsg('ai', data.response);
+      chatHistory.push({role:'assistant', content:data.response});
+    }
+  } catch(e) {
+    document.getElementById(typingId)?.remove();
+    appendChatMsg('ai', '⚠️ Có lỗi xảy ra. Vui lòng thử lại!');
+  }
+}
+
+function appendChatMsg(role, text) {
+  const container = document.getElementById('chatMessages');
+  const isUser = role === 'user';
+  const div = document.createElement('div');
+  div.style.cssText = `display:flex;gap:10px;align-items:flex-start;${isUser?'flex-direction:row-reverse':''}`;
+  
+  const formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  
+  div.innerHTML = `
+    <div style="width:28px;height:28px;border-radius:50%;
+      background:${isUser?'var(--rose)':'var(--blush)'};
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <i class="fas fa-${isUser?'user':'robot'}" style="font-size:12px;color:${isUser?'#fff':'var(--burgundy)'};"></i>
+    </div>
+    <div style="background:${isUser?'var(--rose)':'var(--surface2)'};
+      color:${isUser?'#fff':'var(--text)'};
+      padding:10px 14px;border-radius:${isUser?'12px 0':'0 12px'} 12px 12px;
+      font-size:13px;max-width:85%;line-height:1.5;
+      border:1px solid ${isUser?'transparent':'var(--border)'};">
+      ${formattedText}
+    </div>`;
+  
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendTyping(id) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.id = id;
+  div.style.cssText = 'display:flex;gap:10px;align-items:flex-start;';
+  div.innerHTML = `
+    <div style="width:28px;height:28px;border-radius:50%;background:var(--blush);
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <i class="fas fa-robot" style="font-size:12px;color:var(--burgundy);"></i>
+    </div>
+    <div style="background:var(--surface2);padding:10px 14px;border-radius:0 12px 12px 12px;
+      border:1px solid var(--border);">
+      <span style="display:flex;gap:4px;align-items:center;">
+        <span style="width:7px;height:7px;background:var(--muted);border-radius:50%;animation:dot 1.2s infinite 0s"></span>
+        <span style="width:7px;height:7px;background:var(--muted);border-radius:50%;animation:dot 1.2s infinite 0.2s"></span>
+        <span style="width:7px;height:7px;background:var(--muted);border-radius:50%;animation:dot 1.2s infinite 0.4s"></span>
+      </span>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+</script>
+<style>
+@keyframes dot { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-6px);opacity:1} }
+</style>
+{% block scripts %}{% endblock %}
+</body>
+</html>
