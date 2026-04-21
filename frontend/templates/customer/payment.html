@@ -1,0 +1,167 @@
+{% extends "customer/base.html" %}
+{% block title %}Thanh toán - Lotus Spa{% endblock %}
+{% block page_title %}💳 Thanh toán{% endblock %}
+{% block content %}
+<div style="max-width:680px;margin:0 auto;">
+
+  <!-- Order summary -->
+  <div class="card" style="margin-bottom:20px;" id="orderCard">
+    <div class="loading"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Payment methods -->
+  <div class="card" id="payCard" style="display:none;">
+    <div class="card-header"><div class="card-title">💳 Chọn phương thức thanh toán</div></div>
+    <div class="card-body">
+      <label class="pay-method" onclick="selectPay(this,'cash')">
+        <input type="radio" name="pm" value="cash">
+        <div class="pay-icon" style="background:#FEF3C7;">💵</div>
+        <div><div style="font-weight:700;font-size:14px;">Tiền mặt tại quầy</div>
+          <div style="font-size:12px;color:var(--muted);">Thanh toán khi đến spa</div></div>
+      </label>
+      <label class="pay-method" onclick="selectPay(this,'transfer')">
+        <input type="radio" name="pm" value="transfer">
+        <div class="pay-icon" style="background:#DBEAFE;">🏦</div>
+        <div><div style="font-weight:700;font-size:14px;">Chuyển khoản ngân hàng</div>
+          <div style="font-size:12px;color:var(--muted);">MB Bank · Vietcombank · Techcombank</div></div>
+      </label>
+      <label class="pay-method" onclick="selectPay(this,'momo')">
+        <input type="radio" name="pm" value="momo">
+        <div class="pay-icon" style="background:#FCE7F3;">🌸</div>
+        <div><div style="font-weight:700;font-size:14px;">Ví MoMo</div>
+          <div style="font-size:12px;color:var(--muted);">Thanh toán qua ví điện tử MoMo</div></div>
+      </label>
+      <label class="pay-method" onclick="selectPay(this,'vnpay')">
+        <input type="radio" name="pm" value="vnpay">
+        <div class="pay-icon" style="background:#EDE9FE;">💜</div>
+        <div><div style="font-weight:700;font-size:14px;">VNPay QR</div>
+          <div style="font-size:12px;color:var(--muted);">Quét mã QR thanh toán nhanh</div></div>
+      </label>
+      <label class="pay-method" onclick="selectPay(this,'card')">
+        <input type="radio" name="pm" value="card">
+        <div class="pay-icon" style="background:#D1FAE5;">💳</div>
+        <div><div style="font-weight:700;font-size:14px;">Thẻ tín dụng / ghi nợ</div>
+          <div style="font-size:12px;color:var(--muted);">Visa · Mastercard · JCB</div></div>
+      </label>
+
+      <!-- Transfer info (shown when transfer selected) -->
+      <div id="transferInfo" style="display:none;background:var(--surface2);border-radius:12px;
+        padding:16px;border:1px solid var(--border);margin-top:6px;">
+        <div style="font-weight:700;margin-bottom:10px;">📋 Thông tin chuyển khoản:</div>
+        <div style="font-size:13px;line-height:2;">
+          <div>🏦 <strong>Ngân hàng:</strong> MB Bank</div>
+          <div>💳 <strong>Số TK:</strong> 0123456789</div>
+          <div>👤 <strong>Tên:</strong> LOTUS SPA AND WELLNESS</div>
+          <div>💬 <strong>Nội dung:</strong> <span id="transferNote" style="color:var(--rose);font-weight:700;">LOTUS-APT-XXX</span></div>
+        </div>
+      </div>
+
+      <button id="payBtn" class="btn btn-primary btn-block" style="margin-top:18px;padding:14px;font-size:15px;" onclick="processPayment()" disabled>
+        <i class="fas fa-lock"></i> Xác nhận thanh toán
+      </button>
+    </div>
+  </div>
+
+  <!-- Success state -->
+  <div id="successState" style="display:none;">
+    <div class="card" style="text-align:center;padding:48px 24px;">
+      <div style="font-size:64px;margin-bottom:16px;">🎉</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--rose-dark);margin-bottom:8px;">Thanh toán thành công!</h2>
+      <p style="color:var(--muted);margin-bottom:8px;" id="successMsg"></p>
+      <div style="background:var(--surface2);border-radius:12px;padding:14px;display:inline-block;margin:16px 0;border:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--muted);">Mã giao dịch</div>
+        <div style="font-weight:700;color:var(--rose-dark);font-size:15px;" id="txRef"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;">
+        <a href="/kh/appointments" class="btn btn-primary">Xem lịch hẹn</a>
+        <a href="/kh/booking" class="btn btn-outline">Đặt lịch mới</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const aptId = {{ apt_id }};
+let selectedMethod = null;
+
+async function loadOrder() {
+  const res = await fetch(`/kh/api/payment/${aptId}`);
+  if(!res.ok){document.getElementById('orderCard').innerHTML='<div class="card-body"><div class="empty-state"><i class="fas fa-exclamation-circle"></i><h3>Không tìm thấy lịch hẹn</h3></div></div>';return;}
+  const data = await res.json();
+  const a = data.appointment;
+
+  if(a.payment_status==='paid'){
+    document.getElementById('orderCard').innerHTML=`
+      <div class="card-body" style="text-align:center;padding:40px;">
+        <div style="font-size:48px;margin-bottom:12px;">✅</div>
+        <h3 style="font-family:'Playfair Display',serif;color:var(--sage);">Đã thanh toán</h3>
+        <p style="color:var(--muted);">Lịch hẹn này đã được thanh toán thành công</p>
+        <a href="/kh/appointments" class="btn btn-primary" style="margin-top:16px;">Xem lịch hẹn</a>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('orderCard').innerHTML = `
+    <div class="card-header"><div class="card-title">🧾 Chi tiết đơn hàng</div></div>
+    <div class="card-body">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+        <div style="width:52px;height:52px;border-radius:13px;background:var(--gold-light);
+          display:flex;align-items:center;justify-content:center;font-size:24px;">💆</div>
+        <div>
+          <div style="font-weight:700;font-size:16px;">${a.service_name}</div>
+          <div style="font-size:12px;color:var(--muted);">⏱ ${a.duration} phút · 📅 ${a.appointment_date} · ⏰ ${a.start_time}</div>
+          ${a.therapist_name?`<div style="font-size:12px;color:var(--muted);">👩‍⚕️ ${a.therapist_name}</div>`:''}
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+          <span style="color:var(--muted);">Giá dịch vụ</span><span>${formatMoney(a.total_price)}</span>
+        </div>
+        ${a.discount>0?`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--sage);">
+          <span>Giảm giá</span><span>-${formatMoney(a.discount)}</span></div>`:''}
+        <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;margin-top:6px;">
+          <span>Tổng cộng</span><span style="color:var(--rose-dark);">${formatMoney(a.final_price)}</span>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById('transferNote').textContent = `LOTUS-APT-${aptId}`;
+  document.getElementById('payCard').style.display = '';
+}
+
+function selectPay(el, method) {
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMethod = method;
+  document.getElementById('payBtn').disabled = false;
+  document.getElementById('transferInfo').style.display = method==='transfer'?'':'none';
+}
+
+async function processPayment() {
+  if(!selectedMethod){showToast('Vui lòng chọn phương thức thanh toán','error');return;}
+  const btn = document.getElementById('payBtn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+
+  const res = await fetch(`/kh/api/payment/${aptId}/pay`,{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({method: selectedMethod})
+  });
+  const data = await res.json();
+
+  if(data.success){
+    document.getElementById('orderCard').style.display='none';
+    document.getElementById('payCard').style.display='none';
+    document.getElementById('successState').style.display='';
+    document.getElementById('successMsg').textContent = data.message;
+    document.getElementById('txRef').textContent = data.transaction_ref;
+  } else {
+    showToast(data.message||'Lỗi thanh toán','error');
+    btn.disabled=false; btn.innerHTML='<i class="fas fa-lock"></i> Xác nhận thanh toán';
+  }
+}
+
+loadOrder();
+</script>
+{% endblock %}

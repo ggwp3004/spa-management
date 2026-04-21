@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dịch vụ - Lotus Spa{% endblock %}
+{% block page_title %}💆 Dịch vụ & Bảng giá{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="openModal('addServiceModal')">
+  <i class="fas fa-plus"></i> Thêm dịch vụ
+</button>
+{% endblock %}
+
+{% block content %}
+<div id="servicesContainer">
+  <div class="loading"><div class="spinner"></div></div>
+</div>
+
+<div class="modal-overlay" id="addServiceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✨ Thêm dịch vụ mới</div>
+      <button class="modal-close" onclick="closeModal('addServiceModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Danh mục *</label>
+        <select class="form-control" id="svc_category"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tên dịch vụ *</label>
+        <input type="text" class="form-control" id="svc_name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mô tả</label>
+        <textarea class="form-control" id="svc_desc" rows="2"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Thời gian (phút) *</label>
+          <input type="number" class="form-control" id="svc_duration" value="60" min="15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giá gốc (đ) *</label>
+          <input type="number" class="form-control" id="svc_price" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Giá khuyến mãi (đ)</label>
+          <input type="number" class="form-control" id="svc_discount_price" min="0" placeholder="Để trống nếu không có">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addServiceModal')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveService()">
+        <i class="fas fa-save"></i> Lưu dịch vụ
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let categoriesData = [];
+
+async function loadServices() {
+  const res = await fetch('/api/services/');
+  const data = await res.json();
+  categoriesData = data.categories;
+  
+  // Populate category select
+  const catSelect = document.getElementById('svc_category');
+  catSelect.innerHTML = data.categories.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  
+  // Group services by category
+  const grouped = {};
+  data.categories.forEach(c => grouped[c.id] = {cat:c, services:[]});
+  data.services.forEach(s => { if(grouped[s.category_id]) grouped[s.category_id].services.push(s); });
+  
+  const container = document.getElementById('servicesContainer');
+  container.innerHTML = Object.values(grouped).map(({cat,services}) => `
+    <div style="margin-bottom:24px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <span style="font-size:24px;">${cat.icon}</span>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--burgundy);">${cat.name}</h2>
+        <span style="background:${cat.color}20;color:${cat.color};padding:3px 10px;border-radius:20px;font-size:12px;">${services.length} dịch vụ</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
+        ${services.map(s => `
+          <div class="card" style="transition:transform 0.2s,box-shadow 0.2s;" 
+            onmouseenter="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(125,53,40,0.14)'"
+            onmouseleave="this.style.transform='';this.style.boxShadow=''">
+            <div style="padding:20px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                <h3 style="font-size:16px;font-weight:600;color:var(--text);flex:1;">${s.name}</h3>
+                <span style="background:var(--surface2);padding:4px 10px;border-radius:20px;font-size:12px;color:var(--muted);white-space:nowrap;margin-left:8px;">
+                  ⏱ ${s.duration} phút
+                </span>
+              </div>
+              ${s.description?`<p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5;">${s.description}</p>`:''}
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;">
+                <div>
+                  ${s.discount_price?`
+                    <div style="font-size:20px;font-weight:700;color:var(--rose);">${new Intl.NumberFormat('vi-VN').format(s.discount_price)}đ</div>
+                    <div style="font-size:12px;color:var(--muted);text-decoration:line-through;">${new Intl.NumberFormat('vi-VN').format(s.price)}đ</div>
+                  `:`<div style="font-size:20px;font-weight:700;color:var(--burgundy);">${new Intl.NumberFormat('vi-VN').format(s.price)}đ</div>`}
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="deleteService(${s.id},'${s.name}')">
+                    <i class="fas fa-trash" style="font-size:11px;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function saveService() {
+  const data = {
+    category_id: document.getElementById('svc_category').value,
+    name: document.getElementById('svc_name').value,
+    description: document.getElementById('svc_desc').value,
+    duration: parseInt(document.getElementById('svc_duration').value),
+    price: parseFloat(document.getElementById('svc_price').value),
+    discount_price: document.getElementById('svc_discount_price').value || null
+  };
+  if(!data.name||!data.price) { showToast('Vui lòng nhập tên và giá','error'); return; }
+  
+  const res = await fetch('/api/services/', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+  });
+  if((await res.json()).success) {
+    showToast('Thêm dịch vụ thành công!');
+    closeModal('addServiceModal');
+    loadServices();
+    ['svc_name','svc_desc','svc_price','svc_discount_price'].forEach(id=>document.getElementById(id).value='');
+  } else showToast('Lỗi thêm dịch vụ','error');
+}
+
+async function deleteService(id, name) {
+  if(!confirm(`Xóa dịch vụ "${name}"?`)) return;
+  const res = await fetch(`/api/services/${id}`, {method:'DELETE'});
+  if((await res.json()).success) { showToast('Đã xóa dịch vụ'); loadServices(); }
+}
+
+loadServices();
+</script>
+{% endblock %}

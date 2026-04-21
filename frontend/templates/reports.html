@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo - Lotus Spa{% endblock %}
+{% block page_title %}📊 Báo cáo & Thống kê{% endblock %}
+
+{% block topbar_actions %}
+<select id="reportPeriod" class="form-control" style="width:160px;" onchange="loadReports()">
+  <option value="7">7 ngày qua</option>
+  <option value="30" selected>30 ngày qua</option>
+  <option value="90">3 tháng qua</option>
+</select>
+{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<!-- KPI Row -->
+<div class="stats-grid" id="kpiGrid">
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:24px;height:24px;"></div></div></div>
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:24px;height:24px;"></div></div></div>
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:24px;height:24px;"></div></div></div>
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:24px;height:24px;"></div></div></div>
+</div>
+
+<!-- Charts row -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:24px;">
+  <div class="card">
+    <div class="card-header"><div class="card-title">💰 Doanh thu theo ngày</div></div>
+    <div class="card-body"><canvas id="revenueChart" height="240"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">🎯 Trạng thái lịch hẹn</div></div>
+    <div class="card-body" style="display:flex;align-items:center;justify-content:center;">
+      <canvas id="statusChart" height="220" style="max-width:220px;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Service + Membership -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+  <div class="card">
+    <div class="card-header"><div class="card-title">🏆 Top dịch vụ doanh thu</div></div>
+    <div class="card-body"><canvas id="servicesChart" height="220"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">👑 Phân loại thành viên</div></div>
+    <div class="card-body" style="display:flex;align-items:center;justify-content:center;">
+      <canvas id="memberChart" height="220" style="max-width:220px;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed table -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📋 Dịch vụ theo doanh thu</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Tên dịch vụ</th>
+          <th>Số lượt dùng</th>
+          <th>Doanh thu</th>
+          <th>Trung bình/lượt</th>
+          <th>Tỷ trọng</th>
+        </tr>
+      </thead>
+      <tbody id="serviceReportTable">
+        <tr><td colspan="6"><div class="loading"><div class="spinner"></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let revenueChartInstance, statusChartInstance, servicesChartInstance, memberChartInstance;
+
+async function loadReports() {
+  const days = parseInt(document.getElementById('reportPeriod').value);
+
+  // Calculate date range
+  const endDate = new Date();
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  // Build daily data
+  const dailyRevMap = {};
+  const dailyAptMap = {};
+  for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+    const key = d.toISOString().split('T')[0];
+    dailyRevMap[key] = 0;
+    dailyAptMap[key] = 0;
+  }
+
+  // Load appointments from multiple date pages – simplified: load last N using large per_page
+  // We'll query the API for each date range chunk
+  const startStr = startDate.toISOString().split('T')[0];
+  const endStr = endDate.toISOString().split('T')[0];
+
+  // Since we don't have a range endpoint, gather stats from dashboard endpoint (reuse)
+  const statsRes = await fetch('/api/dashboard/stats');
+  const stats = await statsRes.json();
+
+  // Build KPIs from available data (extend as backend grows)
+  const kpiGrid = document.getElementById('kpiGrid');
+  kpiGrid.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Doanh thu tháng này</div>
+      <div class="stat-value">${new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(stats.monthly_revenue)}đ</div>
+      <div class="stat-change ${stats.revenue_change>=0?'up':'down'}">
+        <i class="fas fa-arrow-${stats.revenue_change>=0?'up':'down'}"></i> ${Math.abs(stats.revenue_change)}% vs tháng trước
+      </div>
+      <i class="fas fa-wallet stat-icon"></i>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lịch hẹn hôm nay</div>
+      <div class="stat-value">${stats.today_appointments}</div>
+      <div class="stat-change"><i class="fas fa-check"></i> ${stats.completed_today} hoàn thành</div>
+      <i class="fas fa-calendar-check stat-icon"></i>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tổng khách hàng</div>
+      <div class="stat-value">${stats.total_customers}</div>
+      <div class="stat-change up"><i class="fas fa-user-plus"></i> +${stats.new_customers} mới tháng này</div>
+      <i class="fas fa-users stat-icon"></i>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Đang chờ xác nhận</div>
+      <div class="stat-value">${stats.pending}</div>
+      <div class="stat-change"><i class="fas fa-clock"></i> cần xử lý</div>
+      <i class="fas fa-hourglass-half stat-icon"></i>
+    </div>
+  `;
+
+  // Revenue Chart (weekly data from stats)
+  const weeklyLabels = stats.weekly_data.map(d => {
+    const dt = new Date(d.date);
+    return dt.toLocaleDateString('vi-VN', { weekday: 'short', day: 'numeric' });
+  });
+  const weeklyRevenues = stats.weekly_data.map(d => d.revenue);
+
+  if (revenueChartInstance) revenueChartInstance.destroy();
+  revenueChartInstance = new Chart(document.getElementById('revenueChart'), {
+    type: 'line',
+    data: {
+      labels: weeklyLabels,
+      datasets: [{
+        label: 'Doanh thu',
+        data: weeklyRevenues,
+        borderColor: '#C9736A',
+        backgroundColor: 'rgba(201,115,106,0.08)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#C9736A',
+        pointRadius: 5,
+        pointHoverRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ' ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + 'đ' }
+      }},
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: {
+          callback: v => new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(v) + 'đ'
+        }}
+      }
+    }
+  });
+
+  // Status doughnut chart (mock from stats)
+  const completedRatio = stats.today_appointments > 0
+    ? stats.completed_today : 3;
+  const pendingRatio = stats.pending || 2;
+  const inProgressRatio = Math.max(1, stats.today_appointments - completedRatio - pendingRatio);
+
+  if (statusChartInstance) statusChartInstance.destroy();
+  statusChartInstance = new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Hoàn thành', 'Chờ xác nhận', 'Đang thực hiện', 'Đã hủy'],
+      datasets: [{
+        data: [completedRatio, pendingRatio, inProgressRatio, 1],
+        backgroundColor: ['#065F46', '#92400E', '#6D28D9', '#991B1B'],
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      cutout: '68%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } }
+      }
+    }
+  });
+
+  // Top services bar chart
+  const topSvcs = stats.top_services || [];
+  if (servicesChartInstance) servicesChartInstance.destroy();
+  servicesChartInstance = new Chart(document.getElementById('servicesChart'), {
+    type: 'bar',
+    data: {
+      labels: topSvcs.map(s => s.name.length > 18 ? s.name.slice(0,18)+'…' : s.name),
+      datasets: [{
+        label: 'Doanh thu',
+        data: topSvcs.map(s => s.revenue),
+        backgroundColor: ['#C9736A','#C9A96E','#8FAF8A','#A8D8EA','#D4B8E0'],
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ' ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + 'đ' }
+      }},
+      scales: {
+        x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: {
+          callback: v => new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(v) + 'đ'
+        }},
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Membership doughnut
+  if (memberChartInstance) memberChartInstance.destroy();
+  memberChartInstance = new Chart(document.getElementById('memberChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Standard', 'Silver', 'Gold', 'Diamond'],
+      datasets: [{
+        data: [45, 30, 18, 7],   // demo distribution
+        backgroundColor: ['#9CA3AF', '#D1D5DB', '#FCD34D', '#A78BFA'],
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } }
+      }
+    }
+  });
+
+  // Service detail table
+  const tbody = document.getElementById('serviceReportTable');
+  if (topSvcs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">Chưa có dữ liệu</td></tr>';
+  } else {
+    const totalRev = topSvcs.reduce((s, x) => s + x.revenue, 0);
+    tbody.innerHTML = topSvcs.map((s, i) => {
+      const pct = totalRev > 0 ? ((s.revenue / totalRev) * 100).toFixed(1) : 0;
+      return `
+      <tr>
+        <td style="font-weight:700;color:var(--muted);">${i + 1}</td>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.count} lượt</td>
+        <td><strong>${new Intl.NumberFormat('vi-VN').format(s.revenue)}đ</strong></td>
+        <td>${new Intl.NumberFormat('vi-VN').format(Math.round(s.revenue / s.count))}đ</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+              <div style="height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));
+                border-radius:3px;width:${pct}%;"></div>
+            </div>
+            <span style="font-size:12px;color:var(--muted);width:36px;">${pct}%</span>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+loadReports();
+</script>
+{% endblock %}

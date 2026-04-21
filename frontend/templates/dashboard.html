@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Lotus Spa{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+<span id="currentDate" style="font-size:13px;color:var(--muted);"></span>
+{% endblock %}
+
+{% block content %}
+<!-- STATS GRID -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Lịch hẹn hôm nay</div>
+    <div class="stat-value" id="statToday">—</div>
+    <div class="stat-change" id="statPending"></div>
+    <i class="fas fa-calendar-day stat-icon"></i>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Doanh thu tháng</div>
+    <div class="stat-value" id="statRevenue">—</div>
+    <div class="stat-change" id="statRevenueChange"></div>
+    <i class="fas fa-coins stat-icon"></i>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Tổng khách hàng</div>
+    <div class="stat-value" id="statCustomers">—</div>
+    <div class="stat-change" id="statNewCustomers"></div>
+    <i class="fas fa-users stat-icon"></i>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Hoàn thành hôm nay</div>
+    <div class="stat-value" id="statCompleted">—</div>
+    <div class="stat-change up"><i class="fas fa-check-circle"></i> đã hoàn tất</div>
+    <i class="fas fa-check-double stat-icon"></i>
+  </div>
+</div>
+
+<!-- CHARTS + TOP SERVICES -->
+<div style="display:grid;grid-template-columns:1fr 340px;gap:24px;margin-bottom:24px;">
+  <!-- Revenue Chart -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📈 Doanh thu 7 ngày qua</div>
+    </div>
+    <div class="card-body" style="padding:20px;">
+      <canvas id="revenueChart" height="220"></canvas>
+    </div>
+  </div>
+  
+  <!-- Top Services -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🏆 Dịch vụ phổ biến</div>
+    </div>
+    <div class="card-body" id="topServices" style="padding:16px;">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECENT APPOINTMENTS -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📅 Lịch hẹn hôm nay</div>
+    <a href="/appointments-page" class="btn btn-outline btn-sm">Xem tất cả</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Khách hàng</th>
+          <th>Dịch vụ</th>
+          <th>Giờ</th>
+          <th>Chuyên viên</th>
+          <th>Trạng thái</th>
+          <th>Giá</th>
+        </tr>
+      </thead>
+      <tbody id="recentApts">
+        <tr><td colspan="6" class="loading"><div class="spinner" style="margin:20px auto;"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// Set date
+const now = new Date();
+document.getElementById('currentDate').textContent = now.toLocaleDateString('vi-VN', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+const STATUS_LABELS = {
+  pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận',
+  in_progress: 'Đang thực hiện', completed: 'Hoàn thành', cancelled: 'Đã hủy'
+};
+
+async function loadDashboard() {
+  try {
+    const res = await fetch('/api/dashboard/stats');
+    const data = await res.json();
+    
+    // Stats
+    document.getElementById('statToday').textContent = data.today_appointments;
+    document.getElementById('statRevenue').textContent = new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(data.monthly_revenue) + 'đ';
+    document.getElementById('statCustomers').textContent = data.total_customers;
+    document.getElementById('statCompleted').textContent = data.completed_today;
+    
+    const rc = data.revenue_change;
+    document.getElementById('statRevenueChange').innerHTML = 
+      `<i class="fas fa-arrow-${rc>=0?'up':'down'}"></i> ${Math.abs(rc)}% so với tháng trước`;
+    document.getElementById('statRevenueChange').className = `stat-change ${rc>=0?'up':'down'}`;
+    
+    document.getElementById('statPending').innerHTML = 
+      `<i class="fas fa-clock"></i> ${data.pending} chờ xác nhận`;
+    document.getElementById('statPending').className = 'stat-change';
+    document.getElementById('statNewCustomers').innerHTML = 
+      `<i class="fas fa-user-plus"></i> +${data.new_customers} khách mới tháng này`;
+    document.getElementById('statNewCustomers').className = 'stat-change up';
+    
+    // Revenue chart
+    const labels = data.weekly_data.map(d => {
+      const dt = new Date(d.date);
+      return dt.toLocaleDateString('vi-VN', {weekday:'short', day:'numeric'});
+    });
+    const revenues = data.weekly_data.map(d => d.revenue);
+    
+    new Chart(document.getElementById('revenueChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Doanh thu (đ)',
+          data: revenues,
+          backgroundColor: 'rgba(201,115,106,0.15)',
+          borderColor: '#C9736A',
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: {display:false}, tooltip: {
+          callbacks: {label: ctx => ' ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + 'đ'}
+        }},
+        scales: {
+          x: { grid:{display:false}, ticks:{font:{size:12}} },
+          y: { grid:{color:'rgba(0,0,0,0.04)'}, ticks:{
+            callback: v => new Intl.NumberFormat('vi-VN',{notation:'compact'}).format(v) + 'đ',
+            font:{size:11}
+          }}
+        }
+      }
+    });
+    
+    // Top services
+    const tsEl = document.getElementById('topServices');
+    if(data.top_services.length === 0) {
+      tsEl.innerHTML = '<div class="empty-state"><i class="fas fa-spa"></i><h3>Chưa có dữ liệu</h3></div>';
+    } else {
+      const maxRev = Math.max(...data.top_services.map(s => s.revenue));
+      tsEl.innerHTML = data.top_services.map((s,i) => `
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+            <span style="font-weight:500;">${i+1}. ${s.name}</span>
+            <span style="color:var(--muted);">${s.count} lần</span>
+          </div>
+          <div style="background:var(--border);border-radius:4px;height:6px;overflow:hidden;">
+            <div style="height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));
+              border-radius:4px;width:${maxRev>0?(s.revenue/maxRev*100).toFixed(0):0}%;transition:width 0.5s;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">${new Intl.NumberFormat('vi-VN').format(s.revenue)}đ</div>
+        </div>
+      `).join('');
+    }
+    
+    // Recent appointments
+    const tbody = document.getElementById('recentApts');
+    if(data.recent_appointments.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-calendar-times"></i><h3>Không có lịch hẹn hôm nay</h3></div></td></tr>';
+    } else {
+      tbody.innerHTML = data.recent_appointments.map(a => `
+        <tr>
+          <td><strong>${a.customer}</strong></td>
+          <td>${a.service}</td>
+          <td><i class="fas fa-clock" style="color:var(--muted);font-size:12px;"></i> ${a.start_time}</td>
+          <td>${a.therapist || '—'}</td>
+          <td><span class="badge badge-${a.status}">${STATUS_LABELS[a.status]||a.status}</span></td>
+          <td><strong>${new Intl.NumberFormat('vi-VN').format(a.final_price)}đ</strong></td>
+        </tr>
+      `).join('');
+    }
+    
+  } catch(e) {
+    console.error(e);
+    showToast('Lỗi tải dữ liệu dashboard', 'error');
+  }
+}
+
+loadDashboard();
+</script>
+{% endblock %}

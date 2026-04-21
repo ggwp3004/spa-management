@@ -1,0 +1,101 @@
+{% extends "customer/base.html" %}
+{% block title %}Tổng quan - Lotus Spa{% endblock %}
+{% block page_title %}🏠 Tổng quan{% endblock %}
+{% block content %}
+<div class="stats-row" id="statsRow">
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:22px;height:22px;"></div></div></div>
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:22px;height:22px;"></div></div></div>
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:22px;height:22px;"></div></div></div>
+  <div class="stat-card"><div class="loading"><div class="spinner" style="width:22px;height:22px;"></div></div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 360px;gap:20px;">
+  <!-- Upcoming appointments -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📅 Lịch hẹn sắp tới</div>
+      <a href="/kh/appointments" class="btn btn-outline btn-sm">Xem tất cả</a>
+    </div>
+    <div id="upcomingList" class="card-body">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </div>
+
+  <!-- Quick actions + membership -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="card">
+      <div class="card-header"><div class="card-title">⚡ Thao tác nhanh</div></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <a href="/kh/booking" class="btn btn-primary btn-block"><i class="fas fa-calendar-plus"></i> Đặt lịch hẹn mới</a>
+        <a href="/kh/appointments" class="btn btn-outline btn-block"><i class="fas fa-list"></i> Xem lịch hẹn của tôi</a>
+        <a href="/kh/reviews" class="btn btn-gold btn-block"><i class="fas fa-star"></i> Đánh giá dịch vụ</a>
+      </div>
+    </div>
+    <div class="card" id="memberCard">
+      <div class="card-body" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:8px;" id="tierEmoji">🌸</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--rose-dark);" id="tierName">—</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Hạng thành viên</div>
+        <div style="background:var(--surface2);border-radius:12px;padding:12px;border:1px solid var(--border);">
+          <div style="font-size:28px;font-weight:700;color:var(--gold);" id="pointsVal">—</div>
+          <div style="font-size:12px;color:var(--muted);">điểm tích lũy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const STATUS_LABEL = {pending:'Chờ xác nhận',confirmed:'Đã xác nhận',in_progress:'Đang thực hiện',completed:'Hoàn thành',cancelled:'Đã hủy'};
+const TIER_EMOJI = {standard:'🌸',silver:'🥈',gold:'🥇',diamond:'💎'};
+const TIER_NAME  = {standard:'Standard',silver:'Silver',gold:'Gold',diamond:'Diamond'};
+
+async function loadDashboard() {
+  const [meRes, aptRes] = await Promise.all([fetch('/kh/api/me'), fetch('/kh/api/appointments')]);
+  const me = await meRes.json();
+  const aptData = await aptRes.json();
+
+  // Stats
+  const all = aptData.appointments;
+  const upcoming = all.filter(a=>['pending','confirmed','in_progress'].includes(a.status));
+  const completed = all.filter(a=>a.status==='completed');
+  const unpaid = all.filter(a=>a.payment_status==='unpaid'&&a.status!=='cancelled');
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Lịch sắp tới</div><div class="stat-value">${upcoming.length}</div><i class="fas fa-calendar stat-icon"></i></div>
+    <div class="stat-card"><div class="stat-label">Đã hoàn thành</div><div class="stat-value">${completed.length}</div><i class="fas fa-check-double stat-icon"></i></div>
+    <div class="stat-card"><div class="stat-label">Tổng chi tiêu</div><div class="stat-value" style="font-size:20px;">${new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(me.total_spent||0)}đ</div><i class="fas fa-wallet stat-icon"></i></div>
+    <div class="stat-card"><div class="stat-label">Chờ thanh toán</div><div class="stat-value">${unpaid.length}</div><i class="fas fa-credit-card stat-icon"></i></div>
+  `;
+
+  // Membership
+  document.getElementById('tierEmoji').textContent = TIER_EMOJI[me.membership_level]||'🌸';
+  document.getElementById('tierName').textContent = TIER_NAME[me.membership_level]||me.membership_level;
+  document.getElementById('pointsVal').textContent = (me.loyalty_points||0).toLocaleString('vi-VN');
+
+  // Upcoming list
+  const el = document.getElementById('upcomingList');
+  if(!upcoming.length){
+    el.innerHTML=`<div class="empty-state"><i class="fas fa-calendar-times"></i><h3>Chưa có lịch hẹn sắp tới</h3><p>Hãy đặt lịch ngay hôm nay!</p></div>`;
+    return;
+  }
+  el.innerHTML = upcoming.slice(0,5).map(a=>`
+    <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);">
+      <div style="width:46px;height:46px;border-radius:12px;background:var(--gold-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;">${a.category_icon||'💆'}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:14px;">${a.service_name}</div>
+        <div style="font-size:12px;color:var(--muted);">📅 ${a.appointment_date} · ⏰ ${a.start_time} · ${a.duration} phút</div>
+        ${a.therapist_name?`<div style="font-size:12px;color:var(--muted);">👩‍⚕️ ${a.therapist_name}</div>`:''}
+      </div>
+      <div style="text-align:right;">
+        <div><span class="badge badge-${a.status}">${STATUS_LABEL[a.status]}</span></div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px;color:var(--rose-dark);">${formatMoney(a.final_price)}</div>
+        ${a.payment_status==='unpaid'&&a.status!=='cancelled'?`<a href="/kh/payment/${a.id}" class="btn btn-gold btn-sm" style="margin-top:6px;">Thanh toán</a>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+loadDashboard();
+</script>
+{% endblock %}
