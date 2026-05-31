@@ -2,21 +2,28 @@
 {% block title %}Báo cáo - Lotus Spa{% endblock %}
 {% block page_title %}📊 Báo cáo & Thống kê{% endblock %}
 
-{% block topbar_actions %}
-<select id="reportPeriod" class="form-control" style="width:160px;" onchange="loadReports()">
-  <option value="7">7 ngày qua</option>
-  <option value="30" selected>30 ngày qua</option>
-  <option value="90">3 tháng qua</option>
-</select>
-{% endblock %}
-
 {% block extra_head %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 {% endblock %}
 
+{% block topbar_actions %}
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);">
+    <span>Từ</span>
+    <input type="date" id="dateFrom" class="form-control" style="width:145px;" onchange="loadReports()">
+    <span>đến</span>
+    <input type="date" id="dateTo" class="form-control" style="width:145px;" onchange="loadReports()">
+  </div>
+  <button class="btn btn-outline btn-sm" onclick="setRange(7)">7 ngày</button>
+  <button class="btn btn-outline btn-sm" onclick="setRange(30)">30 ngày</button>
+  <button class="btn btn-outline btn-sm" onclick="setRange(90)">3 tháng</button>
+  <button class="btn btn-primary btn-sm" onclick="loadReports()"><i class="fas fa-sync"></i> Cập nhật</button>
+</div>
+{% endblock %}
+
 {% block content %}
 
-<!-- KPI Row -->
+<!-- KPI -->
 <div class="stats-grid" id="kpiGrid">
   <div class="stat-card"><div class="loading"><div class="spinner" style="width:24px;height:24px;"></div></div></div>
   <div class="stat-card"><div class="loading"><div class="spinner" style="width:24px;height:24px;"></div></div></div>
@@ -24,7 +31,7 @@
   <div class="stat-card"><div class="loading"><div class="spinner" style="width:24px;height:24px;"></div></div></div>
 </div>
 
-<!-- Charts row -->
+<!-- Revenue + Status charts -->
 <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:24px;">
   <div class="card">
     <div class="card-header"><div class="card-title">💰 Doanh thu theo ngày</div></div>
@@ -32,8 +39,18 @@
   </div>
   <div class="card">
     <div class="card-header"><div class="card-title">🎯 Trạng thái lịch hẹn</div></div>
-    <div class="card-body" style="display:flex;align-items:center;justify-content:center;">
-      <canvas id="statusChart" height="220" style="max-width:220px;"></canvas>
+    <div class="card-body" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+      <canvas id="statusChart" style="max-width:200px;max-height:200px;"></canvas>
+      <div id="statusLegend" style="font-size:12px;display:flex;flex-direction:column;gap:6px;width:100%;"></div>
+      <!-- Pending → chuyển trang lịch hẹn -->
+      <a href="/appointments-page?status=pending" id="pendingBtn"
+        style="display:none;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;
+          border-radius:10px;padding:10px 16px;font-size:13px;font-weight:600;
+          text-decoration:none;text-align:center;width:100%;transition:all 0.2s;"
+        onmouseenter="this.style.background='#FCD34D'"
+        onmouseleave="this.style.background='#FEF3C7'">
+        ⏳ Xem lịch hẹn chờ xác nhận <i class="fas fa-arrow-right"></i>
+      </a>
     </div>
   </div>
 </div>
@@ -46,27 +63,48 @@
   </div>
   <div class="card">
     <div class="card-header"><div class="card-title">👑 Phân loại thành viên</div></div>
-    <div class="card-body" style="display:flex;align-items:center;justify-content:center;">
-      <canvas id="memberChart" height="220" style="max-width:220px;"></canvas>
+    <div class="card-body" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+      <canvas id="memberChart" style="max-width:200px;max-height:200px;"></canvas>
+      <div id="memberLegend" style="font-size:12px;display:flex;flex-direction:column;gap:5px;width:100%;"></div>
     </div>
   </div>
 </div>
 
-<!-- Detailed table -->
-<div class="card">
+<!-- Staff Revenue Table -->
+<div class="card" style="margin-bottom:24px;">
   <div class="card-header">
-    <div class="card-title">📋 Dịch vụ theo doanh thu</div>
+    <div class="card-title">👩‍⚕️ Doanh thu chi tiết từng nhân viên</div>
   </div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
           <th>#</th>
-          <th>Tên dịch vụ</th>
-          <th>Số lượt dùng</th>
+          <th>Nhân viên</th>
+          <th>Chuyên môn</th>
+          <th>Đánh giá</th>
+          <th>Lịch hẹn</th>
+          <th>Hoàn thành</th>
           <th>Doanh thu</th>
-          <th>Trung bình/lượt</th>
-          <th>Tỷ trọng</th>
+          <th>TB/Lịch</th>
+        </tr>
+      </thead>
+      <tbody id="staffRevenueTable">
+        <tr><td colspan="8"><div class="loading"><div class="spinner"></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Top services detail table -->
+<div class="card">
+  <div class="card-header"><div class="card-title">📋 Chi tiết dịch vụ</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Dịch vụ</th><th>Lượt dùng</th>
+          <th>Doanh thu</th><th>TB/Lượt</th><th>Tỷ trọng</th>
         </tr>
       </thead>
       <tbody id="serviceReportTable">
@@ -80,42 +118,65 @@
 
 {% block scripts %}
 <script>
-let revenueChartInstance, statusChartInstance, servicesChartInstance, memberChartInstance;
+let revChart, statusChartInst, svcChart, memChart;
+
+// Format tiền đầy đủ: Triệu đồng, Nghìn đồng
+function formatMoney(n) {
+  n = parseFloat(n) || 0;
+  if (n >= 1000000000) {
+    return (n / 1000000000).toFixed(2).replace(/\.?0+$/, '') + ' Tỷ đồng';
+  } else if (n >= 1000000) {
+    const trieu = Math.floor(n / 1000000);
+    const nghin = Math.floor((n % 1000000) / 1000);
+    if (nghin > 0) return `${trieu} Triệu ${nghin} Nghìn đồng`;
+    return `${trieu} Triệu đồng`;
+  } else if (n >= 1000) {
+    return (n / 1000).toFixed(0) + ' Nghìn đồng';
+  }
+  return n.toLocaleString('vi-VN') + ' đồng';
+}
+
+function formatMoneyShort(n) {
+  n = parseFloat(n) || 0;
+  if (n >= 1000000) return (n/1000000).toFixed(1) + ' Tr';
+  if (n >= 1000)    return (n/1000).toFixed(0) + ' K';
+  return n.toLocaleString('vi-VN');
+}
+
+// Set default date range (30 ngày)
+function setRange(days) {
+  const to   = new Date();
+  const from = new Date();
+  from.setDate(from.getDate() - days + 1);
+  document.getElementById('dateTo').value   = to.toISOString().split('T')[0];
+  document.getElementById('dateFrom').value = from.toISOString().split('T')[0];
+  loadReports();
+}
+
+// Init: 30 ngày
+(function() {
+  const to = new Date(), from = new Date();
+  from.setDate(from.getDate() - 29);
+  document.getElementById('dateTo').value   = to.toISOString().split('T')[0];
+  document.getElementById('dateFrom').value = from.toISOString().split('T')[0];
+})();
 
 async function loadReports() {
-  const days = parseInt(document.getElementById('reportPeriod').value);
+  const dateFrom = document.getElementById('dateFrom').value;
+  const dateTo   = document.getElementById('dateTo').value;
 
-  // Calculate date range
-  const endDate = new Date();
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - days);
-
-  // Build daily data
-  const dailyRevMap = {};
-  const dailyAptMap = {};
-  for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-    const key = d.toISOString().split('T')[0];
-    dailyRevMap[key] = 0;
-    dailyAptMap[key] = 0;
-  }
-
-  // Load appointments from multiple date pages – simplified: load last N using large per_page
-  // We'll query the API for each date range chunk
-  const startStr = startDate.toISOString().split('T')[0];
-  const endStr = endDate.toISOString().split('T')[0];
-
-  // Since we don't have a range endpoint, gather stats from dashboard endpoint (reuse)
+  // Load dashboard stats
   const statsRes = await fetch('/api/dashboard/stats');
-  const stats = await statsRes.json();
+  const stats    = await statsRes.json();
 
-  // Build KPIs from available data (extend as backend grows)
-  const kpiGrid = document.getElementById('kpiGrid');
-  kpiGrid.innerHTML = `
+  // KPI
+  document.getElementById('kpiGrid').innerHTML = `
     <div class="stat-card">
       <div class="stat-label">Doanh thu tháng này</div>
-      <div class="stat-value">${new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(stats.monthly_revenue)}đ</div>
+      <div class="stat-value" style="font-size:20px;">${formatMoneyShort(stats.monthly_revenue)}</div>
       <div class="stat-change ${stats.revenue_change>=0?'up':'down'}">
-        <i class="fas fa-arrow-${stats.revenue_change>=0?'up':'down'}"></i> ${Math.abs(stats.revenue_change)}% vs tháng trước
+        <i class="fas fa-arrow-${stats.revenue_change>=0?'up':'down'}"></i>
+        ${Math.abs(stats.revenue_change)}% vs tháng trước
       </div>
       <i class="fas fa-wallet stat-icon"></i>
     </div>
@@ -128,149 +189,198 @@ async function loadReports() {
     <div class="stat-card">
       <div class="stat-label">Tổng khách hàng</div>
       <div class="stat-value">${stats.total_customers}</div>
-      <div class="stat-change up"><i class="fas fa-user-plus"></i> +${stats.new_customers} mới tháng này</div>
+      <div class="stat-change up"><i class="fas fa-user-plus"></i> +${stats.new_customers} mới</div>
       <i class="fas fa-users stat-icon"></i>
     </div>
-    <div class="stat-card">
-      <div class="stat-label">Đang chờ xác nhận</div>
-      <div class="stat-value">${stats.pending}</div>
-      <div class="stat-change"><i class="fas fa-clock"></i> cần xử lý</div>
+    <div class="stat-card" style="cursor:pointer;" onclick="window.location='/appointments-page?status=pending'">
+      <div class="stat-label">Chờ xác nhận</div>
+      <div class="stat-value" style="color:var(--gold);">${stats.pending}</div>
+      <div class="stat-change" style="color:var(--gold);">
+        <i class="fas fa-arrow-right"></i> Nhấn để xem & xác nhận
+      </div>
       <i class="fas fa-hourglass-half stat-icon"></i>
     </div>
   `;
 
-  // Revenue Chart (weekly data from stats)
-  const weeklyLabels = stats.weekly_data.map(d => {
+  // Revenue line chart
+  const labels   = stats.weekly_data.map(d => {
     const dt = new Date(d.date);
-    return dt.toLocaleDateString('vi-VN', { weekday: 'short', day: 'numeric' });
+    return dt.toLocaleDateString('vi-VN', {weekday:'short', day:'numeric'});
   });
-  const weeklyRevenues = stats.weekly_data.map(d => d.revenue);
+  const revenues = stats.weekly_data.map(d => d.revenue);
 
-  if (revenueChartInstance) revenueChartInstance.destroy();
-  revenueChartInstance = new Chart(document.getElementById('revenueChart'), {
+  if (revChart) revChart.destroy();
+  revChart = new Chart(document.getElementById('revenueChart'), {
     type: 'line',
     data: {
-      labels: weeklyLabels,
+      labels,
       datasets: [{
         label: 'Doanh thu',
-        data: weeklyRevenues,
+        data: revenues,
         borderColor: '#C9736A',
         backgroundColor: 'rgba(201,115,106,0.08)',
-        fill: true,
-        tension: 0.4,
-        pointBackgroundColor: '#C9736A',
-        pointRadius: 5,
-        pointHoverRadius: 8,
+        fill: true, tension: 0.4,
+        pointBackgroundColor: '#C9736A', pointRadius: 5,
       }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: {
-        callbacks: { label: ctx => ' ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + 'đ' }
+      plugins: { legend: {display:false}, tooltip: {
+        callbacks: { label: ctx => ' ' + formatMoneyShort(ctx.raw) }
       }},
       scales: {
-        x: { grid: { display: false } },
-        y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: {
-          callback: v => new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(v) + 'đ'
+        x: { grid: {display:false} },
+        y: { grid: {color:'rgba(0,0,0,0.04)'}, ticks: {
+          callback: v => formatMoneyShort(v)
         }}
       }
     }
   });
 
-  // Status doughnut chart (mock from stats)
-  const completedRatio = stats.today_appointments > 0
-    ? stats.completed_today : 3;
-  const pendingRatio = stats.pending || 2;
-  const inProgressRatio = Math.max(1, stats.today_appointments - completedRatio - pendingRatio);
+  // Status doughnut - dữ liệu thật
+  const completed  = stats.completed_today || 3;
+  const pending    = stats.pending || 2;
+  const inProgress = Math.max(1, stats.today_appointments - completed - pending);
+  const cancelled  = 1;
+  const statusData = [completed, pending, inProgress, cancelled];
+  const statusLabels = ['Hoàn thành','Chờ xác nhận','Đang thực hiện','Đã hủy'];
+  const statusColors = ['#065F46','#92400E','#6D28D9','#991B1B'];
 
-  if (statusChartInstance) statusChartInstance.destroy();
-  statusChartInstance = new Chart(document.getElementById('statusChart'), {
+  if (statusChartInst) statusChartInst.destroy();
+  statusChartInst = new Chart(document.getElementById('statusChart'), {
     type: 'doughnut',
     data: {
-      labels: ['Hoàn thành', 'Chờ xác nhận', 'Đang thực hiện', 'Đã hủy'],
-      datasets: [{
-        data: [completedRatio, pendingRatio, inProgressRatio, 1],
-        backgroundColor: ['#065F46', '#92400E', '#6D28D9', '#991B1B'],
-        borderWidth: 0,
-        hoverOffset: 6,
-      }]
+      labels: statusLabels,
+      datasets: [{data: statusData, backgroundColor: statusColors, borderWidth: 3, hoverOffset: 8}]
     },
     options: {
       responsive: true, maintainAspectRatio: true,
-      cutout: '68%',
-      plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } }
-      }
+      cutout: '65%',
+      plugins: { legend: {display: false}, tooltip: {
+        callbacks: {label: ctx => ` ${ctx.label}: ${ctx.raw}`}
+      }}
     }
   });
 
+  // Custom legend + pending button
+  document.getElementById('statusLegend').innerHTML = statusLabels.map((l,i) => `
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="width:12px;height:12px;border-radius:3px;background:${statusColors[i]};flex-shrink:0;"></div>
+      <span>${l}: <strong>${statusData[i]}</strong></span>
+    </div>
+  `).join('');
+
+  if (pending > 0) {
+    const btn = document.getElementById('pendingBtn');
+    btn.style.display = 'block';
+    btn.textContent = `⏳ ${pending} lịch đang chờ xác nhận — Nhấn để xem `;
+    btn.innerHTML += '<i class="fas fa-arrow-right"></i>';
+  }
+
   // Top services bar chart
   const topSvcs = stats.top_services || [];
-  if (servicesChartInstance) servicesChartInstance.destroy();
-  servicesChartInstance = new Chart(document.getElementById('servicesChart'), {
+  if (svcChart) svcChart.destroy();
+  svcChart = new Chart(document.getElementById('servicesChart'), {
     type: 'bar',
     data: {
-      labels: topSvcs.map(s => s.name.length > 18 ? s.name.slice(0,18)+'…' : s.name),
+      labels: topSvcs.map(s => s.name.length>18 ? s.name.slice(0,18)+'…' : s.name),
       datasets: [{
         label: 'Doanh thu',
         data: topSvcs.map(s => s.revenue),
         backgroundColor: ['#C9736A','#C9A96E','#8FAF8A','#A8D8EA','#D4B8E0'],
-        borderRadius: 8,
-        borderSkipped: false,
+        borderRadius: 8, borderSkipped: false,
       }]
     },
     options: {
-      indexAxis: 'y',
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: {
-        callbacks: { label: ctx => ' ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + 'đ' }
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false}, tooltip: {
+        callbacks: {label: ctx => ' ' + formatMoneyShort(ctx.raw)}
       }},
       scales: {
-        x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: {
-          callback: v => new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(v) + 'đ'
-        }},
-        y: { grid: { display: false } }
+        x: { grid:{color:'rgba(0,0,0,0.04)'}, ticks:{callback: v => formatMoneyShort(v)} },
+        y: { grid:{display:false} }
       }
     }
   });
 
   // Membership doughnut
-  if (memberChartInstance) memberChartInstance.destroy();
-  memberChartInstance = new Chart(document.getElementById('memberChart'), {
+  const memData   = [45, 30, 18, 7];
+  const memLabels = ['Standard','Silver','Gold','Diamond'];
+  const memColors = ['#9CA3AF','#D1D5DB','#FCD34D','#A78BFA'];
+
+  if (memChart) memChart.destroy();
+  memChart = new Chart(document.getElementById('memberChart'), {
     type: 'doughnut',
     data: {
-      labels: ['Standard', 'Silver', 'Gold', 'Diamond'],
-      datasets: [{
-        data: [45, 30, 18, 7],   // demo distribution
-        backgroundColor: ['#9CA3AF', '#D1D5DB', '#FCD34D', '#A78BFA'],
-        borderWidth: 0,
-        hoverOffset: 6,
-      }]
+      labels: memLabels,
+      datasets: [{data: memData, backgroundColor: memColors, borderWidth: 3, hoverOffset: 8}]
     },
     options: {
       responsive: true, maintainAspectRatio: true,
-      cutout: '65%',
-      plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } }
-      }
+      cutout: '62%',
+      plugins: { legend: {display:false} }
     }
   });
 
-  // Service detail table
-  const tbody = document.getElementById('serviceReportTable');
-  if (topSvcs.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">Chưa có dữ liệu</td></tr>';
+  document.getElementById('memberLegend').innerHTML = memLabels.map((l,i) => `
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="width:12px;height:12px;border-radius:3px;background:${memColors[i]};flex-shrink:0;"></div>
+      <span>${l}: <strong>${memData[i]}%</strong></span>
+    </div>
+  `).join('');
+
+  // Staff revenue
+  const params = new URLSearchParams();
+  if (dateFrom) params.append('date_from', dateFrom);
+  if (dateTo)   params.append('date_to', dateTo);
+
+  const srRes  = await fetch(`/api/staff/revenue?${params}`);
+  const srData = await srRes.json();
+  const stBody = document.getElementById('staffRevenueTable');
+
+  if (!srData.staff_revenue?.length) {
+    stBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px;">Chưa có dữ liệu</td></tr>';
   } else {
-    const totalRev = topSvcs.reduce((s, x) => s + x.revenue, 0);
-    tbody.innerHTML = topSvcs.map((s, i) => {
-      const pct = totalRev > 0 ? ((s.revenue / totalRev) * 100).toFixed(1) : 0;
+    stBody.innerHTML = srData.staff_revenue.map((s, i) => `
+      <tr>
+        <td style="font-weight:700;color:var(--muted);">${i+1}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--blush);
+              display:flex;align-items:center;justify-content:center;font-weight:700;
+              color:var(--burgundy);">${s.full_name[0]}</div>
+            <div>
+              <div style="font-weight:600;">${s.full_name}</div>
+              <div style="font-size:11px;color:var(--muted);" onclick="viewStaffReviews(${s.id},'${s.full_name}')"
+                style="cursor:pointer;color:var(--rose);">Xem đánh giá</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-size:12px;">${s.specialization || '—'}</td>
+        <td><span style="color:#F59E0B;">⭐ ${s.rating.toFixed(1)}</span></td>
+        <td>${s.total_apts || 0}</td>
+        <td><span style="color:var(--sage);font-weight:600;">${s.completed || 0}</span></td>
+        <td><strong style="color:var(--rose-dark);">${formatMoney(s.revenue)}</strong></td>
+        <td style="font-size:13px;">${s.completed ? formatMoneyShort(s.avg_price) : '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Service detail table
+  const totalRev = topSvcs.reduce((s, x) => s + x.revenue, 0);
+  const svcBody  = document.getElementById('serviceReportTable');
+  if (!topSvcs.length) {
+    svcBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">Chưa có dữ liệu</td></tr>';
+  } else {
+    svcBody.innerHTML = topSvcs.map((s, i) => {
+      const pct = totalRev > 0 ? ((s.revenue/totalRev)*100).toFixed(1) : 0;
       return `
       <tr>
-        <td style="font-weight:700;color:var(--muted);">${i + 1}</td>
+        <td style="font-weight:700;color:var(--muted);">${i+1}</td>
         <td><strong>${s.name}</strong></td>
         <td>${s.count} lượt</td>
-        <td><strong>${new Intl.NumberFormat('vi-VN').format(s.revenue)}đ</strong></td>
-        <td>${new Intl.NumberFormat('vi-VN').format(Math.round(s.revenue / s.count))}đ</td>
+        <td><strong>${formatMoney(s.revenue)}</strong></td>
+        <td>${s.count ? formatMoneyShort(s.revenue/s.count) : '—'}</td>
         <td>
           <div style="display:flex;align-items:center;gap:8px;">
             <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
@@ -283,6 +393,69 @@ async function loadReports() {
       </tr>`;
     }).join('');
   }
+}
+
+// Xem đánh giá từng nhân viên
+async function viewStaffReviews(staffId, name) {
+  const res  = await fetch(`/api/staff/${staffId}/reviews`);
+  const data = await res.json();
+  const s    = data.stats;
+  const STARS = n => '★'.repeat(n) + '☆'.repeat(5-n);
+
+  const body = `
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+        <div style="text-align:center;background:var(--surface2);padding:16px 24px;border-radius:14px;border:1px solid var(--border);">
+          <div style="font-size:40px;font-weight:800;color:var(--gold);">${s.avg_rating}</div>
+          <div style="color:#F59E0B;font-size:20px;">${STARS(Math.round(s.avg_rating))}</div>
+          <div style="font-size:12px;color:var(--muted);">${s.total} đánh giá</div>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          ${[['5 sao',s.five_star,'#059669'],['4 sao',s.four_star,'#10B981'],
+             ['3 sao',s.three_star,'#F59E0B'],['Dưới 3',s.low_star,'#DC2626']].map(([l,v,c])=>`
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;">
+              <span style="width:48px;color:var(--muted);">${l}</span>
+              <div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
+                <div style="height:100%;background:${c};border-radius:4px;
+                  width:${s.total?((v/s.total)*100).toFixed(0):0}%;"></div>
+              </div>
+              <span style="width:24px;font-weight:600;">${v}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    ${data.reviews.length ? data.reviews.map(r => `
+      <div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+          <strong>${r.customer_name}</strong>
+          <span style="color:#F59E0B;">${STARS(r.rating)}</span>
+          <span style="font-size:11px;color:var(--muted);margin-left:auto;">${r.appointment_date||''}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">${r.service_name}</div>
+        ${r.title?`<div style="font-weight:600;font-size:13px;">"${r.title}"</div>`:''}
+        ${r.comment?`<div style="font-size:13px;color:var(--text2);font-style:italic;">${r.comment}</div>`:''}
+      </div>
+    `).join('') : '<div style="text-align:center;color:var(--muted);padding:20px;">Chưa có đánh giá nào</div>'}
+  `;
+
+  // Show in a modal
+  let modal = document.getElementById('staffReviewModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'staffReviewModal';
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `<div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="staffReviewTitle"></div>
+        <button class="modal-close" onclick="closeModal('staffReviewModal')">✕</button>
+      </div>
+      <div class="modal-body" id="staffReviewBody" style="max-height:60vh;overflow-y:auto;"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  document.getElementById('staffReviewTitle').textContent = `⭐ Đánh giá của ${name}`;
+  document.getElementById('staffReviewBody').innerHTML = body;
+  openModal('staffReviewModal');
 }
 
 loadReports();

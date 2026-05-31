@@ -32,16 +32,16 @@ def get_customers():
     params = []
     
     if search:
-        query += " AND (full_name LIKE ? OR phone LIKE ? OR email LIKE ?)"
+        query += " AND (full_name LIKE %s OR phone LIKE %s OR email LIKE %s)"
         params += [f'%{search}%', f'%{search}%', f'%{search}%']
     
     if membership:
-        query += " AND membership_level = ?"
+        query += " AND membership_level = %s"
         params.append(membership)
     
-    total = db.execute(query.replace("SELECT *", "SELECT COUNT(*)"), params).fetchone()[0]
+    total = (db.execute(query.replace("SELECT *", "SELECT COUNT(*) as cnt"), params).fetchone() or {}).get("cnt", 0)
     
-    query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
+    query += " ORDER BY created_at DESC LIMIT %s OFFSET %s"
     params += [per_page, offset]
     
     customers = db.execute(query, params).fetchall()
@@ -58,7 +58,7 @@ def get_customers():
 @login_required
 def get_customer(customer_id):
     db = get_db()
-    customer = db.execute("SELECT * FROM customers WHERE id=?", (customer_id,)).fetchone()
+    customer = db.execute("SELECT * FROM customers WHERE id=%s", (customer_id,)).fetchone()
     
     if not customer:
         return jsonify({'error': 'Không tìm thấy khách hàng'}), 404
@@ -69,7 +69,7 @@ def get_customer(customer_id):
         FROM appointments a
         JOIN services s ON a.service_id = s.id
         LEFT JOIN staff st ON a.staff_id = st.id
-        WHERE a.customer_id = ?
+        WHERE a.customer_id = %s
         ORDER BY a.appointment_date DESC, a.start_time DESC
         LIMIT 20
     """, (customer_id,)).fetchall()
@@ -92,13 +92,13 @@ def create_customer():
             return jsonify({'error': f'Thiếu trường: {field}'}), 400
     
     # Check phone duplicate
-    existing = db.execute("SELECT id FROM customers WHERE phone=?", (data['phone'],)).fetchone()
+    existing = db.execute("SELECT id FROM customers WHERE phone=%s", (data['phone'],)).fetchone()
     if existing:
         return jsonify({'error': 'Số điện thoại đã tồn tại'}), 409
     
     db.execute("""
         INSERT INTO customers (full_name, phone, email, date_of_birth, gender, address, skin_type, allergies, notes)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
     """, (
         data['full_name'], data['phone'], data.get('email'),
         data.get('date_of_birth'), data.get('gender', 'female'),
@@ -106,7 +106,7 @@ def create_customer():
     ))
     db.commit()
     
-    customer = db.execute("SELECT * FROM customers WHERE phone=?", (data['phone'],)).fetchone()
+    customer = db.execute("SELECT * FROM customers WHERE phone=%s", (data['phone'],)).fetchone()
     return jsonify({'success': True, 'customer': dict(customer)}), 201
 
 
@@ -116,15 +116,15 @@ def update_customer(customer_id):
     db = get_db()
     data = request.get_json()
     
-    existing = db.execute("SELECT id FROM customers WHERE id=?", (customer_id,)).fetchone()
+    existing = db.execute("SELECT id FROM customers WHERE id=%s", (customer_id,)).fetchone()
     if not existing:
         return jsonify({'error': 'Không tìm thấy khách hàng'}), 404
     
     db.execute("""
         UPDATE customers SET 
-            full_name=?, phone=?, email=?, date_of_birth=?, gender=?,
-            address=?, skin_type=?, allergies=?, notes=?, updated_at=CURRENT_TIMESTAMP
-        WHERE id=?
+            full_name=%s, phone=%s, email=%s, date_of_birth=%s, gender=%s,
+            address=%s, skin_type=%s, allergies=%s, notes=%s, updated_at=CURRENT_TIMESTAMP
+        WHERE id=%s
     """, (
         data['full_name'], data['phone'], data.get('email'),
         data.get('date_of_birth'), data.get('gender', 'female'),
@@ -133,7 +133,7 @@ def update_customer(customer_id):
     ))
     db.commit()
     
-    customer = db.execute("SELECT * FROM customers WHERE id=?", (customer_id,)).fetchone()
+    customer = db.execute("SELECT * FROM customers WHERE id=%s", (customer_id,)).fetchone()
     return jsonify({'success': True, 'customer': dict(customer)})
 
 
@@ -141,6 +141,6 @@ def update_customer(customer_id):
 @login_required
 def delete_customer(customer_id):
     db = get_db()
-    db.execute("DELETE FROM customers WHERE id=?", (customer_id,))
+    db.execute("DELETE FROM customers WHERE id=%s", (customer_id,))
     db.commit()
     return jsonify({'success': True})

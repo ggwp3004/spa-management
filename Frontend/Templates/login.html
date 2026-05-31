@@ -3,491 +3,495 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Đăng nhập - Lotus Spa</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>Đăng nhập — Lotus Spa</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;background:#FAF7F2}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; min-height:100vh; display:flex; background:#FAF7F2; }
 
-/* ── LEFT PANEL ── */
-.left{
-  flex:1;
-  background:linear-gradient(160deg,#7D3528 0%,#4A1C12 55%,#2A0F08 100%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:60px;position:relative;overflow:hidden;
+.left {
+  width:420px; flex-shrink:0;
+  background:linear-gradient(165deg,#2C1008 0%,#7D3528 55%,#A84F2A 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:56px 48px; position:relative; overflow:hidden;
 }
-.left::before{
-  content:'';position:absolute;inset:0;
-  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-.brand-logo{
-  font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;
-  color:#C9A96E;letter-spacing:4px;margin-bottom:4px;position:relative;
-}
-.brand-tagline{color:rgba(255,255,255,0.4);font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:48px}
-.decor-line{width:60px;height:1px;background:linear-gradient(90deg,transparent,#C9A96E,transparent);margin-bottom:36px}
+.left::after { content:'🌸'; position:absolute; font-size:280px; bottom:-40px; right:-40px; opacity:.04; line-height:1; }
+.logo      { font-family:'Cormorant Garamond',serif; font-size:52px; color:#C9A96E; letter-spacing:4px; text-align:center; }
+.logo-sub  { font-size:11px; color:rgba(255,255,255,.35); letter-spacing:3px; text-transform:uppercase; margin:4px 0 36px; text-align:center; }
+.divider   { width:60px; height:1px; background:linear-gradient(90deg,transparent,#C9A96E,transparent); margin-bottom:32px; }
+.feat-list { list-style:none; width:100%; }
+.feat-list li { display:flex; align-items:center; gap:13px; color:rgba(255,255,255,.68); font-size:13px; margin-bottom:15px; }
+.feat-list li .ic { width:34px; height:34px; border-radius:9px; flex-shrink:0; background:rgba(201,169,110,.14); display:flex; align-items:center; justify-content:center; color:#C9A96E; font-size:14px; }
 
-/* Role switcher on left */
-.role-switch{
-  display:flex;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);
-  margin-bottom:32px;width:100%;max-width:340px;
-}
-.role-btn{
-  flex:1;padding:10px 8px;background:transparent;border:none;
-  color:rgba(255,255,255,0.45);font-size:12px;font-weight:600;
-  cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;
-  display:flex;align-items:center;justify-content:center;gap:6px;
-}
-.role-btn.active{background:rgba(201,169,110,0.2);color:#C9A96E}
-.role-btn:hover:not(.active){color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.05)}
+.right { flex:1; display:flex; align-items:center; justify-content:center; padding:48px 52px; }
+.box   { width:100%; max-width:440px; }
 
-.feat-list{list-style:none;width:100%;max-width:340px}
-.feat-list li{
-  display:flex;align-items:center;gap:12px;
-  color:rgba(255,255,255,0.65);font-size:13px;margin-bottom:14px;
-}
-.feat-list li i{
-  width:34px;height:34px;border-radius:9px;
-  background:rgba(201,169,110,0.13);
-  display:flex;align-items:center;justify-content:center;
-  color:#C9A96E;font-size:14px;flex-shrink:0;
-}
+.heading    { font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:600; color:#7D3528; margin-bottom:4px; }
+.subheading { font-size:14px; color:#8C7A72; margin-bottom:28px; }
 
-/* ── RIGHT PANEL ── */
-.right{
-  width:500px;display:flex;align-items:center;justify-content:center;
-  padding:56px 52px;background:#FAF7F2;
-}
-.form-box{width:100%}
+.tabs { display:flex; background:#EDE4DC; border-radius:14px; padding:4px; gap:3px; margin-bottom:28px; }
+.tab  { flex:1; padding:10px 8px; background:transparent; border:none; border-radius:11px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; color:#8C7A72; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:all .18s; }
+.tab.active { background:#fff; color:#7D3528; box-shadow:0 2px 10px rgba(125,53,40,.13); }
 
-/* Tabs */
-.tab-row{
-  display:flex;background:#EDE4DC;border-radius:12px;padding:4px;
-  margin-bottom:32px;gap:2px;
+.form-group { margin-bottom:16px; }
+.form-label { display:block; font-size:11px; font-weight:600; color:#3D2B1F; margin-bottom:7px; letter-spacing:.5px; text-transform:uppercase; }
+.field      { position:relative; }
+.field i.ico { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#C9A96E; font-size:14px; pointer-events:none; }
+.field input, .field select {
+  width:100%; padding:12px 14px 12px 42px;
+  border:1.5px solid #EDE4DC; border-radius:12px;
+  font-family:'DM Sans',sans-serif; font-size:14px; color:#2C1810;
+  background:#fff; outline:none; transition:border-color .2s, box-shadow .2s;
 }
-.tab{
-  flex:1;padding:10px 6px;background:transparent;border:none;
-  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
-  color:#8C7A72;cursor:pointer;border-radius:9px;
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  transition:all 0.2s;
-}
-.tab.active{background:#fff;color:#7D3528;box-shadow:0 2px 8px rgba(125,53,40,0.12)}
+.field input:focus, .field select:focus { border-color:#C9736A; box-shadow:0 0 0 3px rgba(201,115,106,.11); }
+.field .valid   { border-color:#059669 !important; }
+.field .invalid { border-color:#DC2626 !important; }
+.field-hint { font-size:11px; margin-top:4px; padding-left:2px; }
+.field-hint.ok  { color:#059669; }
+.field-hint.err { color:#DC2626; }
 
-.form-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:#7D3528;margin-bottom:4px}
-.form-sub{color:#8C7A72;font-size:14px;margin-bottom:28px}
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 
-/* Inputs */
-.form-group{margin-bottom:16px}
-.form-label{display:block;font-size:11px;font-weight:600;color:#3D2B1F;margin-bottom:7px;letter-spacing:0.5px;text-transform:uppercase}
-.input-wrap{position:relative}
-.input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#C9A96E;font-size:14px;pointer-events:none}
-.form-control{
-  width:100%;padding:12px 14px 12px 42px;
-  border:1.5px solid #EDE4DC;border-radius:12px;
-  font-family:'DM Sans',sans-serif;font-size:14px;color:#3D2B1F;
-  background:#fff;outline:none;transition:all 0.2s;
-}
-.form-control:focus{border-color:#C9736A;box-shadow:0 0 0 3px rgba(201,115,106,0.1)}
-.form-control.no-icon{padding-left:14px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-
-/* Submit button */
-.btn-submit{
-  width:100%;padding:13px;margin-top:6px;
+.btn-submit {
+  width:100%; padding:13px; margin-top:4px;
   background:linear-gradient(135deg,#C9736A,#7D3528);
-  color:#fff;border:none;border-radius:12px;
-  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;
-  cursor:pointer;transition:all 0.2s;
-  display:flex;align-items:center;justify-content:center;gap:8px;
+  color:#fff; border:none; border-radius:12px;
+  font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+  cursor:pointer; transition:all .2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
 }
-.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(125,53,40,0.3)}
-.btn-submit:active{transform:translateY(0)}
-.btn-submit:disabled{opacity:0.7;cursor:not-allowed;transform:none}
+.btn-submit:hover    { transform:translateY(-2px); box-shadow:0 8px 24px rgba(125,53,40,.28); }
+.btn-submit:disabled { opacity:.65; cursor:not-allowed; transform:none !important; }
 
-/* Error */
-.err-msg{
-  background:#FEE2E2;border:1px solid #FECACA;color:#991B1B;
-  padding:10px 14px;border-radius:10px;font-size:13px;
-  margin-bottom:14px;display:none;align-items:center;gap:8px;
-}
+.err { display:none; align-items:center; gap:8px; background:#FEE2E2; border:1px solid #FECACA; color:#991B1B; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:14px; }
+.suc { display:none; align-items:center; gap:8px; background:#D1FAE5; border:1px solid #6EE7B7; color:#065F46; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:14px; }
 
-/* Demo box */
-.demo-box{
-  margin-top:24px;padding:14px 18px;
-  background:#FDF9F5;border-radius:12px;border:1px solid #EDE4DC;
-}
-.demo-title{font-size:11px;font-weight:700;color:#8C7A72;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
-.demo-row{
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:13px;color:#3D2B1F;padding:5px 0;cursor:pointer;
-  border-radius:6px;padding:6px 8px;transition:background 0.15s;
-}
-.demo-row:hover{background:#EDE4DC}
-.demo-row span:last-child{font-family:monospace;color:#8C7A72;font-size:12px}
+.hint { text-align:center; font-size:13px; color:#8C7A72; margin-top:18px; }
+.hint a { color:#C9736A; font-weight:600; cursor:pointer; text-decoration:none; }
 
-/* Divider */
-.divider{
-  display:flex;align-items:center;gap:10px;margin:20px 0 0;
-  font-size:12px;color:#A08070;
+/* OTP Box */
+.otp-box { display:none; }
+.otp-inputs { display:flex; gap:10px; justify-content:center; margin:20px 0; }
+.otp-digit {
+  width:48px; height:56px; text-align:center; font-size:22px; font-weight:700;
+  border:2px solid #EDE4DC; border-radius:12px; color:#7D3528;
+  font-family:'DM Sans',sans-serif; outline:none; transition:all .2s;
 }
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:#EDE4DC}
-
-/* Switch link */
-.switch-link{
-  text-align:center;font-size:13px;color:#8C7A72;
-  margin-top:14px;cursor:pointer;
-}
-.switch-link strong{color:#C9736A;cursor:pointer}
-.switch-link strong:hover{text-decoration:underline}
+.otp-digit:focus { border-color:#C9736A; box-shadow:0 0 0 3px rgba(201,115,106,.11); }
+.otp-timer { text-align:center; font-size:13px; color:#8C7A72; margin-bottom:12px; }
+.otp-timer span { color:#C9736A; font-weight:600; }
+.demo-otp-box { background:#FFF9E6; border:1px solid #F59E0B; border-radius:10px; padding:10px 14px; font-size:13px; color:#92400E; margin-bottom:14px; display:none; }
 </style>
 </head>
 <body>
 
-<!-- LEFT: Branding + Role Select -->
+<!-- LEFT -->
 <div class="left">
-  <div class="brand-logo">🌸 Lotus</div>
-  <div class="brand-tagline">Spa & Wellness</div>
-  <div class="decor-line"></div>
-
-  <!-- Role selector on left panel -->
-  <div class="role-switch" id="roleSwitch">
-    <button class="role-btn active" id="roleStaff" onclick="setRole('staff')">
-      <i class="fas fa-user-tie"></i> Nhân viên
-    </button>
-    <button class="role-btn" id="roleCustomer" onclick="setRole('customer')">
-      <i class="fas fa-user"></i> Khách hàng
-    </button>
-  </div>
-
-  <!-- Dynamic feature list -->
+  <div class="logo">🌸 Lotus</div>
+  <div class="logo-sub">Spa &amp; Wellness</div>
+  <div class="divider"></div>
   <ul class="feat-list" id="featList">
-    <li><i class="fas fa-calendar-check"></i> Quản lý lịch hẹn thông minh</li>
-    <li><i class="fas fa-users"></i> Hồ sơ khách hàng chi tiết</li>
-    <li><i class="fas fa-robot"></i> Chatbot AI hỗ trợ 24/7</li>
-    <li><i class="fas fa-chart-line"></i> Báo cáo doanh thu trực tiếp</li>
-    <li><i class="fas fa-spa"></i> Quản lý dịch vụ & nhân viên</li>
+    <li><span class="ic"><i class="fas fa-calendar-check"></i></span> Quản lý lịch hẹn thông minh</li>
+    <li><span class="ic"><i class="fas fa-users"></i></span> Hồ sơ khách hàng chi tiết</li>
+    <li><span class="ic"><i class="fas fa-robot"></i></span> Chatbot AI hỗ trợ 24/7</li>
+    <li><span class="ic"><i class="fas fa-chart-line"></i></span> Báo cáo doanh thu trực tiếp</li>
+    <li><span class="ic"><i class="fas fa-shield-alt"></i></span> Xác thực SĐT / Email an toàn</li>
   </ul>
 </div>
 
-<!-- RIGHT: Form -->
+<!-- RIGHT -->
 <div class="right">
-  <div class="form-box">
+  <div class="box">
+    <h1 class="heading" id="heading">Đăng nhập</h1>
+    <p class="subheading" id="subheading">Chào mừng bạn đến với Lotus Spa!</p>
 
-    <!-- TABS: chỉ hiện khi là khách hàng -->
-    <div class="tab-row" id="tabRow" style="display:none">
-      <button class="tab active" id="tabLogin" onclick="switchTab('login')">
-        <i class="fas fa-sign-in-alt"></i> Đăng nhập
-      </button>
-      <button class="tab" id="tabRegister" onclick="switchTab('register')">
-        <i class="fas fa-user-plus"></i> Đăng ký
-      </button>
+    <!-- TABS -->
+    <div class="tabs" id="tabsRow">
+      <button class="tab active" id="tabStaff"    onclick="setMode('staff')"><i class="fas fa-user-tie"></i> Nhân viên / Admin</button>
+      <button class="tab"        id="tabCustomer" onclick="setMode('customer')"><i class="fas fa-user"></i> Khách hàng</button>
     </div>
 
-    <h1 class="form-title" id="formTitle">Đăng nhập</h1>
-    <p class="form-sub" id="formSub">Chào mừng trở lại! Vui lòng đăng nhập.</p>
+    <div class="err" id="errBox"><i class="fas fa-exclamation-circle"></i><span id="errText"></span></div>
+    <div class="suc" id="sucBox"><i class="fas fa-check-circle"></i><span id="sucText"></span></div>
 
-    <div class="err-msg" id="errMsg"><i class="fas fa-exclamation-circle"></i><span id="errText"></span></div>
-
-    <!-- ══════════════════════════════════
-         FORM A: NHÂN VIÊN / ADMIN
-    ═══════════════════════════════════ -->
-    <div id="formStaff">
+    <!-- FORM STAFF -->
+    <div id="fStaff">
       <div class="form-group">
         <label class="form-label">Tên đăng nhập</label>
-        <div class="input-wrap">
-          <i class="fas fa-user-tie"></i>
-          <input type="text" class="form-control" id="staffUser" placeholder="admin / receptionist"
-            onkeydown="if(event.key==='Enter')doStaffLogin()">
+        <div class="field"><i class="fas fa-user-tie ico"></i>
+          <input id="sUser" type="text" placeholder="admin / receptionist" onkeydown="if(event.key==='Enter')doLogin()">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Mật khẩu</label>
-        <div class="input-wrap">
-          <i class="fas fa-lock"></i>
-          <input type="password" class="form-control" id="staffPwd" placeholder="Nhập mật khẩu"
-            onkeydown="if(event.key==='Enter')doStaffLogin()">
+        <div class="field"><i class="fas fa-lock ico"></i>
+          <input id="sPwd" type="password" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter')doLogin()">
         </div>
       </div>
-      <button class="btn-submit" id="staffBtn" onclick="doStaffLogin()">
-        <i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống
-      </button>
-      <div class="demo-box">
-        <div class="demo-title">Tài khoản demo — nhấn để điền</div>
-        <div class="demo-row" onclick="fillStaff('admin','admin123')">
-          <span>👑 Quản trị viên</span><span>admin / admin123</span>
-        </div>
-        <div class="demo-row" onclick="fillStaff('receptionist','staff123')">
-          <span>🎀 Lễ tân</span><span>receptionist / staff123</span>
-        </div>
-      </div>
+      <button class="btn-submit" id="btnStaff" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống</button>
     </div>
 
-    <!-- ══════════════════════════════════
-         FORM B: KHÁCH HÀNG - ĐĂNG NHẬP
-    ═══════════════════════════════════ -->
-    <div id="formCustomerLogin" style="display:none">
+    <!-- FORM KH ĐĂNG NHẬP -->
+    <div id="fKhLogin" style="display:none">
       <div class="form-group">
         <label class="form-label">Số điện thoại hoặc Email</label>
-        <div class="input-wrap">
-          <i class="fas fa-mobile-alt"></i>
-          <input type="text" class="form-control" id="khLogin" placeholder="0901234567 hoặc email@..."
-            onkeydown="if(event.key==='Enter')doKhLogin()">
+        <div class="field"><i class="fas fa-mobile-alt ico"></i>
+          <input id="kLogin" type="text" placeholder="0901234567 hoặc email@..." onkeydown="if(event.key==='Enter')doLogin()">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Mật khẩu</label>
-        <div class="input-wrap">
-          <i class="fas fa-lock"></i>
-          <input type="password" class="form-control" id="khPwd" placeholder="Nhập mật khẩu"
-            onkeydown="if(event.key==='Enter')doKhLogin()">
+        <div class="field"><i class="fas fa-lock ico"></i>
+          <input id="kPwd" type="password" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter')doLogin()">
         </div>
       </div>
-      <button class="btn-submit" id="khLoginBtn" onclick="doKhLogin()">
-        <i class="fas fa-sign-in-alt"></i> Đăng nhập
-      </button>
-      <div class="demo-box">
-        <div class="demo-title">Tài khoản khách hàng demo — nhấn để điền</div>
-        <div class="demo-row" onclick="fillKh('0901000001','kh123456')">
-          <span>💎 Phạm Thị Thu (Diamond)</span><span>0901000001 / kh123456</span>
-        </div>
-        <div class="demo-row" onclick="fillKh('0901000002','kh123456')">
-          <span>🥇 Nguyễn Thị Ánh (Gold)</span><span>0902000002 / kh123456</span>
-        </div>
-      </div>
-      <div class="divider">hoặc</div>
-      <div class="switch-link">Chưa có tài khoản? <strong onclick="switchTab('register')">Đăng ký ngay</strong></div>
+      <button class="btn-submit" id="btnKhLogin" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Đăng nhập</button>
+      <div class="hint">Chưa có tài khoản? <a onclick="setMode('register')">Đăng ký miễn phí</a></div>
     </div>
 
-    <!-- ══════════════════════════════════
-         FORM C: KHÁCH HÀNG - ĐĂNG KÝ
-    ═══════════════════════════════════ -->
-    <div id="formCustomerReg" style="display:none">
-      <div class="form-grid">
+    <!-- FORM KH ĐĂNG KÝ -->
+    <div id="fKhReg" style="display:none">
+      <div class="row2">
         <div class="form-group" style="grid-column:1/-1">
           <label class="form-label">Họ và tên *</label>
-          <div class="input-wrap">
-            <i class="fas fa-user"></i>
-            <input type="text" class="form-control" id="regName" placeholder="Nguyễn Thị A">
+          <div class="field"><i class="fas fa-user ico"></i>
+            <input id="rName" type="text" placeholder="Nguyễn Thị A">
           </div>
         </div>
         <div class="form-group">
           <label class="form-label">Số điện thoại *</label>
-          <div class="input-wrap">
-            <i class="fas fa-phone"></i>
-            <input type="text" class="form-control" id="regPhone" placeholder="0901234567">
+          <div class="field"><i class="fas fa-phone ico"></i>
+            <input id="rPhone" type="text" placeholder="0901234567" oninput="validatePhoneInput(this)">
           </div>
+          <div class="field-hint" id="phoneHint"></div>
         </div>
         <div class="form-group">
           <label class="form-label">Giới tính</label>
-          <select class="form-control no-icon" id="regGender">
-            <option value="female">Nữ</option>
-            <option value="male">Nam</option>
-            <option value="other">Khác</option>
-          </select>
+          <div class="field"><i class="fas fa-venus-mars ico"></i>
+            <select id="rGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác</option></select>
+          </div>
         </div>
         <div class="form-group" style="grid-column:1/-1">
-          <label class="form-label">Email</label>
-          <div class="input-wrap">
-            <i class="fas fa-envelope"></i>
-            <input type="email" class="form-control" id="regEmail" placeholder="email@gmail.com (tuỳ chọn)">
+          <label class="form-label">Email (để nhận OTP xác thực)</label>
+          <div class="field"><i class="fas fa-envelope ico"></i>
+            <input id="rEmail" type="email" placeholder="email@gmail.com" oninput="validateEmailInput(this)">
           </div>
+          <div class="field-hint" id="emailHint"></div>
         </div>
         <div class="form-group">
           <label class="form-label">Mật khẩu *</label>
-          <div class="input-wrap">
-            <i class="fas fa-lock"></i>
-            <input type="password" class="form-control" id="regPwd" placeholder="Tối thiểu 6 ký tự">
+          <div class="field"><i class="fas fa-lock ico"></i>
+            <input id="rPwd" type="password" placeholder="Tối thiểu 6 ký tự" oninput="validatePwdInput(this)">
           </div>
+          <div class="field-hint" id="pwdHint"></div>
         </div>
         <div class="form-group">
           <label class="form-label">Xác nhận mật khẩu *</label>
-          <div class="input-wrap">
-            <i class="fas fa-lock"></i>
-            <input type="password" class="form-control" id="regPwd2" placeholder="Nhập lại">
+          <div class="field"><i class="fas fa-lock ico"></i>
+            <input id="rPwd2" type="password" placeholder="Nhập lại" oninput="validatePwd2Input(this)">
           </div>
+          <div class="field-hint" id="pwd2Hint"></div>
         </div>
       </div>
-      <button class="btn-submit" id="regBtn" onclick="doRegister()">
-        <i class="fas fa-user-plus"></i> Tạo tài khoản
-      </button>
-      <div class="switch-link" style="margin-top:16px;">Đã có tài khoản? <strong onclick="switchTab('login')">Đăng nhập</strong></div>
+      <button class="btn-submit" id="btnReg" onclick="doRegister()"><i class="fas fa-user-plus"></i> Tạo tài khoản</button>
+      <div class="hint">Đã có tài khoản? <a onclick="setMode('customer')">Đăng nhập</a></div>
     </div>
 
-  </div><!-- /form-box -->
-</div><!-- /right -->
+    <!-- OTP VERIFICATION BOX -->
+    <div class="otp-box" id="otpBox">
+      <div class="demo-otp-box" id="demoOtpBox">
+        💡 <strong>Chế độ test:</strong> Mã OTP của bạn là <strong id="demoOtpVal"></strong>
+        (Khi cấu hình Gmail sẽ gửi qua email)
+      </div>
+      <p style="color:#6B4C42;font-size:14px;margin-bottom:6px;">
+        Nhập mã OTP gồm <strong>6 chữ số</strong> đã gửi đến
+        <strong id="otpSentTo"></strong>
+      </p>
+      <div class="otp-inputs">
+        <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,0)">
+        <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,1)">
+        <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,2)">
+        <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,3)">
+        <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,4)">
+        <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpInput(this,5)">
+      </div>
+      <div class="otp-timer">Mã hết hạn sau: <span id="timerVal">5:00</span></div>
+      <button class="btn-submit" id="btnVerify" onclick="doVerify()"><i class="fas fa-check-circle"></i> Xác thực OTP</button>
+      <div class="hint" style="margin-top:12px;">Không nhận được mã? <a onclick="resendOtp()">Gửi lại OTP</a></div>
+    </div>
+
+  </div>
+</div>
 
 <script>
-// ── State ──
-let currentRole = 'staff';   // 'staff' | 'customer'
-let currentTab  = 'login';   // 'login' | 'register'
+let mode      = 'staff';
+let otpPhone  = '';
+let timerInt  = null;
 
 const FEATS = {
   staff: [
-    ['fa-calendar-check', 'Quản lý lịch hẹn thông minh'],
-    ['fa-users',          'Hồ sơ khách hàng chi tiết'],
-    ['fa-robot',          'Chatbot AI hỗ trợ 24/7'],
-    ['fa-chart-line',     'Báo cáo doanh thu trực tiếp'],
-    ['fa-spa',            'Quản lý dịch vụ & nhân viên'],
+    ['fa-calendar-check','Quản lý lịch hẹn thông minh'],
+    ['fa-users','Hồ sơ khách hàng chi tiết'],
+    ['fa-robot','Chatbot AI hỗ trợ 24/7'],
+    ['fa-chart-line','Báo cáo doanh thu trực tiếp'],
+    ['fa-spa','Quản lý dịch vụ & nhân viên'],
   ],
   customer: [
-    ['fa-calendar-plus',  'Đặt lịch online 24/7 dễ dàng'],
-    ['fa-list-check',     'Xem & quản lý lịch hẹn cá nhân'],
-    ['fa-star',           'Đánh giá dịch vụ & chuyên viên'],
-    ['fa-credit-card',    'Thanh toán trực tuyến an toàn'],
-    ['fa-robot',          'Tư vấn AI chatbot cá nhân hóa'],
-    ['fa-crown',          'Tích điểm & nâng hạng thành viên'],
+    ['fa-calendar-plus','Đặt lịch online 24/7 dễ dàng'],
+    ['fa-eye','Xem & quản lý lịch hẹn cá nhân'],
+    ['fa-star','Đánh giá dịch vụ & chuyên viên'],
+    ['fa-credit-card','Thanh toán trực tuyến an toàn'],
+    ['fa-shield-alt','Xác thực SĐT / Email an toàn'],
   ],
 };
 
-function setRole(role) {
-  currentRole = role;
-  // Role buttons
-  document.getElementById('roleStaff').classList.toggle('active', role==='staff');
-  document.getElementById('roleCustomer').classList.toggle('active', role==='customer');
-  // Feature list
-  document.getElementById('featList').innerHTML = FEATS[role]
-    .map(([ic,txt]) => `<li><i class="fas ${ic}"></i> ${txt}</li>`).join('');
-  // Show/hide tabs row
-  document.getElementById('tabRow').style.display = role==='customer' ? 'flex' : 'none';
-  // Reset error
-  hideErr();
-  // Show correct form
-  if(role==='staff') {
-    showForm('staff');
-    document.getElementById('formTitle').textContent = 'Đăng nhập';
-    document.getElementById('formSub').textContent = 'Dành cho nhân viên & quản trị viên.';
-  } else {
-    switchTab('login');
+function setMode(m) {
+  mode = m;
+  clearMsg();
+  document.getElementById('tabStaff').classList.toggle('active',    m==='staff');
+  document.getElementById('tabCustomer').classList.toggle('active', m==='customer'||m==='register');
+  document.getElementById('fStaff').style.display    = m==='staff'    ?'':'none';
+  document.getElementById('fKhLogin').style.display  = m==='customer' ?'':'none';
+  document.getElementById('fKhReg').style.display    = m==='register' ?'':'none';
+  document.getElementById('otpBox').style.display    = 'none';
+  document.getElementById('tabsRow').style.display   = m==='otp' ? 'none' : '';
+
+  const titles = {
+    staff:    ['Đăng nhập','Dành cho nhân viên & quản trị viên.'],
+    customer: ['Đăng nhập','Chào mừng khách hàng quay trở lại!'],
+    register: ['Tạo tài khoản','Đăng ký để đặt lịch & tích điểm thành viên!'],
+  };
+  if(titles[m]) {
+    document.getElementById('heading').textContent    = titles[m][0];
+    document.getElementById('subheading').textContent = titles[m][1];
   }
+  const feats = m==='staff' ? FEATS.staff : FEATS.customer;
+  document.getElementById('featList').innerHTML = feats.map(([ic,txt])=>
+    `<li><span class="ic"><i class="fas ${ic}"></i></span> ${txt}</li>`
+  ).join('');
 }
 
-function switchTab(tab) {
-  currentTab = tab;
-  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
-  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
-  hideErr();
-  if(tab==='login') {
-    showForm('customerLogin');
-    document.getElementById('formTitle').textContent = 'Đăng nhập';
-    document.getElementById('formSub').textContent = 'Chào mừng khách hàng trở lại!';
-  } else {
-    showForm('customerReg');
-    document.getElementById('formTitle').textContent = 'Tạo tài khoản';
-    document.getElementById('formSub').textContent = 'Đăng ký để đặt lịch & tích điểm thành viên!';
-  }
+// ── Validate realtime ──────────────────────────────────────
+function validatePhoneInput(el) {
+  const v = el.value.trim();
+  const ok = /^(0[3|5|7|8|9])+([0-9]{8})$/.test(v);
+  el.className = v.length >= 10 ? (ok?'valid':'invalid') : '';
+  const h = document.getElementById('phoneHint');
+  if(v.length >= 10) {
+    h.textContent = ok ? '✓ Số điện thoại hợp lệ' : '✗ SĐT không hợp lệ (VD: 0901234567)';
+    h.className   = 'field-hint ' + (ok?'ok':'err');
+  } else { h.textContent=''; }
 }
 
-function showForm(which) {
-  const forms = ['Staff','CustomerLogin','CustomerReg'];
-  forms.forEach(f => document.getElementById('form'+f).style.display = f.toLowerCase()===which.toLowerCase() ? '' : 'none');
+function validateEmailInput(el) {
+  const v = el.value.trim();
+  if(!v) { el.className=''; document.getElementById('emailHint').textContent=''; return; }
+  const ok = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v);
+  el.className = ok?'valid':'invalid';
+  const h = document.getElementById('emailHint');
+  h.textContent = ok ? '✓ Email hợp lệ — OTP sẽ gửi đến đây' : '✗ Email không hợp lệ';
+  h.className   = 'field-hint ' + (ok?'ok':'err');
 }
 
+function validatePwdInput(el) {
+  const v = el.value;
+  const ok = v.length >= 6;
+  el.className = v.length>0 ? (ok?'valid':'invalid') : '';
+  const h = document.getElementById('pwdHint');
+  h.textContent = v.length>0 ? (ok?'✓ Mật khẩu hợp lệ':'✗ Tối thiểu 6 ký tự') : '';
+  h.className   = 'field-hint ' + (ok?'ok':'err');
+}
+
+function validatePwd2Input(el) {
+  const v  = el.value;
+  const ok = v === document.getElementById('rPwd').value && v.length >= 6;
+  el.className = v.length>0 ? (ok?'valid':'invalid') : '';
+  const h = document.getElementById('pwd2Hint');
+  h.textContent = v.length>0 ? (ok?'✓ Mật khẩu khớp':'✗ Mật khẩu không khớp') : '';
+  h.className   = 'field-hint ' + (ok?'ok':'err');
+}
+
+// ── Msg helpers ────────────────────────────────────────────
 function showErr(msg) {
-  const el = document.getElementById('errMsg');
+  const e = document.getElementById('errBox');
   document.getElementById('errText').textContent = msg;
-  el.style.display = 'flex';
+  e.style.display = 'flex';
+  document.getElementById('sucBox').style.display = 'none';
 }
-function hideErr() { document.getElementById('errMsg').style.display='none'; }
-
-// ── Fill demo accounts ──
-function fillStaff(u, p) {
-  document.getElementById('staffUser').value = u;
-  document.getElementById('staffPwd').value  = p;
-  document.getElementById('staffPwd').focus();
+function showSuc(msg) {
+  const s = document.getElementById('sucBox');
+  document.getElementById('sucText').textContent = msg;
+  s.style.display = 'flex';
+  document.getElementById('errBox').style.display = 'none';
 }
-function fillKh(login, pwd) {
-  document.getElementById('khLogin').value = login;
-  document.getElementById('khPwd').value   = pwd;
-  document.getElementById('khPwd').focus();
+function clearMsg() {
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('sucBox').style.display = 'none';
 }
 
-// ── Login: Staff ──
-async function doStaffLogin() {
-  const username = document.getElementById('staffUser').value.trim();
-  const password = document.getElementById('staffPwd').value;
-  if(!username||!password){showErr('Vui lòng nhập đầy đủ thông tin!');return;}
-  const btn = document.getElementById('staffBtn');
-  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang xử lý...'; hideErr();
+// ── Login ──────────────────────────────────────────────────
+async function doLogin() {
+  clearMsg();
+  const isStaff = mode==='staff';
+  const loginId = isStaff ? document.getElementById('sUser').value.trim() : document.getElementById('kLogin').value.trim();
+  const password = isStaff ? document.getElementById('sPwd').value : document.getElementById('kPwd').value;
+  if(!loginId||!password) { showErr('Vui lòng nhập đầy đủ thông tin!'); return; }
+
+  const btn = document.getElementById(isStaff?'btnStaff':'btnKhLogin');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+
   try {
-    const res = await fetch('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
-    const d = await res.json();
-    if(d.success){
+    const res  = await fetch('/auth/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login:loginId,password})});
+    const data = await res.json();
+    if(data.success) {
       btn.innerHTML='<i class="fas fa-check"></i> Thành công!';
       btn.style.background='linear-gradient(135deg,#059669,#047857)';
-      setTimeout(()=>location.href='/',600);
+      setTimeout(()=>location.href=data.redirect, 550);
+    } else if(data.need_verify) {
+      // Tài khoản chưa xác thực → hiện OTP
+      showErr(data.message);
+      otpPhone = data.login_id;
+      await sendOtpForExisting(otpPhone);
+      btn.disabled=false; btn.innerHTML=isStaff?'<i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống':'<i class="fas fa-sign-in-alt"></i> Đăng nhập';
     } else {
-      showErr(d.message||'Sai tên đăng nhập hoặc mật khẩu!');
-      btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống';
+      showErr(data.message||'Sai thông tin đăng nhập!');
+      btn.disabled=false; btn.innerHTML=isStaff?'<i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống':'<i class="fas fa-sign-in-alt"></i> Đăng nhập';
     }
-  } catch(e){
-    showErr('Lỗi kết nối máy chủ!');
-    btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập hệ thống';
-  }
+  } catch(e) { showErr('Lỗi kết nối!'); btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập'; }
 }
 
-// ── Login: Customer ──
-async function doKhLogin() {
-  const login = document.getElementById('khLogin').value.trim();
-  const password = document.getElementById('khPwd').value;
-  if(!login||!password){showErr('Vui lòng nhập đầy đủ thông tin!');return;}
-  const btn = document.getElementById('khLoginBtn');
-  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang đăng nhập...'; hideErr();
-  try {
-    const res = await fetch('/kh/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login,password})});
-    const d = await res.json();
-    if(d.success){
-      btn.innerHTML='<i class="fas fa-check"></i> Thành công!';
-      btn.style.background='linear-gradient(135deg,#059669,#047857)';
-      setTimeout(()=>location.href='/kh/dashboard',600);
-    } else {
-      showErr(d.message||'Sai số điện thoại hoặc mật khẩu!');
-      btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập';
-    }
-  } catch(e){
-    showErr('Lỗi kết nối máy chủ!');
-    btn.disabled=false; btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Đăng nhập';
-  }
+async function sendOtpForExisting(phone) {
+  const res  = await fetch('/auth/api/resend-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});
+  const data = await res.json();
+  if(data.success) showOtpBox(phone, data.demo_otp);
 }
 
-// ── Register: Customer ──
+// ── Register ───────────────────────────────────────────────
 async function doRegister() {
-  const full_name = document.getElementById('regName').value.trim();
-  const phone     = document.getElementById('regPhone').value.trim();
-  const email     = document.getElementById('regEmail').value.trim();
-  const gender    = document.getElementById('regGender').value;
-  const password  = document.getElementById('regPwd').value;
-  const pwd2      = document.getElementById('regPwd2').value;
-  if(!full_name||!phone||!password){showErr('Vui lòng điền đầy đủ các trường bắt buộc (*)');return;}
-  if(password!==pwd2){showErr('Mật khẩu xác nhận không khớp!');return;}
-  if(password.length<6){showErr('Mật khẩu phải có ít nhất 6 ký tự!');return;}
-  const btn = document.getElementById('regBtn');
-  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang tạo tài khoản...'; hideErr();
+  clearMsg();
+  const name   = document.getElementById('rName').value.trim();
+  const phone  = document.getElementById('rPhone').value.trim();
+  const email  = document.getElementById('rEmail').value.trim();
+  const gender = document.getElementById('rGender').value;
+  const pwd    = document.getElementById('rPwd').value;
+  const pwd2   = document.getElementById('rPwd2').value;
+
+  if(!name||!phone||!pwd)     { showErr('Vui lòng điền đầy đủ các trường bắt buộc (*)'); return; }
+  if(!/^(0[3|5|7|8|9])+([0-9]{8})$/.test(phone)) { showErr('Số điện thoại không hợp lệ!'); return; }
+  if(pwd!==pwd2)               { showErr('Mật khẩu xác nhận không khớp!'); return; }
+  if(pwd.length<6)             { showErr('Mật khẩu phải có ít nhất 6 ký tự!'); return; }
+  if(email && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) { showErr('Email không hợp lệ!'); return; }
+
+  const btn = document.getElementById('btnReg');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang tạo tài khoản...';
+
   try {
-    const res = await fetch('/kh/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name,phone,email,password,gender})});
-    const d = await res.json();
-    if(d.success){
-      btn.innerHTML='<i class="fas fa-check"></i> Tạo tài khoản thành công!';
-      btn.style.background='linear-gradient(135deg,#059669,#047857)';
-      setTimeout(()=>location.href='/kh/dashboard',700);
+    const res  = await fetch('/auth/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name:name,phone,email,password:pwd,gender})});
+    const data = await res.json();
+    if(data.success) {
+      otpPhone = data.phone;
+      showSuc('Đăng ký thành công! Vui lòng nhập mã OTP để xác thực.');
+      showOtpBox(phone, data.demo_otp, email);
     } else {
-      showErr(d.message||'Lỗi tạo tài khoản!');
-      btn.disabled=false; btn.innerHTML='<i class="fas fa-user-plus"></i> Tạo tài khoản';
+      showErr(data.message||'Lỗi tạo tài khoản!');
     }
-  } catch(e){
-    showErr('Lỗi kết nối máy chủ!');
     btn.disabled=false; btn.innerHTML='<i class="fas fa-user-plus"></i> Tạo tài khoản';
+  } catch(e) { showErr('Lỗi kết nối!'); btn.disabled=false; btn.innerHTML='<i class="fas fa-user-plus"></i> Tạo tài khoản'; }
+}
+
+// ── OTP Box ────────────────────────────────────────────────
+function showOtpBox(phone, demoOtp, email) {
+  clearMsg();
+  document.getElementById('fStaff').style.display   = 'none';
+  document.getElementById('fKhLogin').style.display = 'none';
+  document.getElementById('fKhReg').style.display   = 'none';
+  document.getElementById('tabsRow').style.display  = 'none';
+  document.getElementById('otpBox').style.display   = 'block';
+  document.getElementById('heading').textContent    = 'Xác thực OTP';
+  document.getElementById('subheading').textContent = '';
+
+  const sentTo = email || phone;
+  document.getElementById('otpSentTo').textContent = sentTo;
+
+  // Demo OTP
+  const demoBox = document.getElementById('demoOtpBox');
+  if(demoOtp) {
+    demoBox.style.display='block';
+    document.getElementById('demoOtpVal').textContent = demoOtp;
+    // Auto fill OTP digits for demo
+    const digits = document.querySelectorAll('.otp-digit');
+    demoOtp.split('').forEach((d,i) => { if(digits[i]) digits[i].value=d; });
+  } else {
+    demoBox.style.display='none';
+  }
+
+  // Timer 5 phút
+  startTimer(300);
+  document.querySelectorAll('.otp-digit')[0]?.focus();
+}
+
+function startTimer(seconds) {
+  clearInterval(timerInt);
+  let s = seconds;
+  timerInt = setInterval(() => {
+    s--;
+    const m = Math.floor(s/60);
+    const sec = s%60;
+    document.getElementById('timerVal').textContent = `${m}:${String(sec).padStart(2,'0')}`;
+    if(s<=0) { clearInterval(timerInt); document.getElementById('timerVal').textContent='Hết hạn'; }
+  }, 1000);
+}
+
+function otpInput(el, idx) {
+  el.value = el.value.replace(/[^0-9]/g,'');
+  const digits = document.querySelectorAll('.otp-digit');
+  if(el.value && idx < 5) digits[idx+1]?.focus();
+}
+
+async function doVerify() {
+  const digits = document.querySelectorAll('.otp-digit');
+  const otp    = Array.from(digits).map(d=>d.value).join('');
+  if(otp.length<6) { showErr('Vui lòng nhập đủ 6 chữ số!'); return; }
+
+  const btn = document.getElementById('btnVerify');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang xác thực...';
+
+  try {
+    const res  = await fetch('/auth/api/verify-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:otpPhone,otp})});
+    const data = await res.json();
+    if(data.success) {
+      clearInterval(timerInt);
+      btn.innerHTML='<i class="fas fa-check"></i> Thành công!';
+      btn.style.background='linear-gradient(135deg,#059669,#047857)';
+      showSuc(data.message||'Xác thực thành công!');
+      setTimeout(()=>location.href=data.redirect||'/kh/dashboard', 800);
+    } else {
+      showErr(data.message||'Mã OTP không đúng!');
+      btn.disabled=false; btn.innerHTML='<i class="fas fa-check-circle"></i> Xác thực OTP';
+    }
+  } catch(e) { showErr('Lỗi kết nối!'); btn.disabled=false; btn.innerHTML='<i class="fas fa-check-circle"></i> Xác thực OTP'; }
+}
+
+async function resendOtp() {
+  clearMsg();
+  const res  = await fetch('/auth/api/resend-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:otpPhone})});
+  const data = await res.json();
+  if(data.success) {
+    showSuc('Đã gửi lại mã OTP!');
+    startTimer(300);
+    if(data.demo_otp) {
+      document.getElementById('demoOtpBox').style.display='block';
+      document.getElementById('demoOtpVal').textContent=data.demo_otp;
+      const digits = document.querySelectorAll('.otp-digit');
+      data.demo_otp.split('').forEach((d,i)=>{ if(digits[i]) digits[i].value=d; });
+    }
   }
 }
 
-// ── Init ──
-setRole('staff');
-
-// Auto-detect if redirected from /kh
-if(location.search.includes('mode=customer') || location.hash==='#customer'){
-  setRole('customer');
-}
+// Init
+setMode('staff');
+if(location.hash==='#customer') setMode('customer');
 </script>
 </body>
 </html>

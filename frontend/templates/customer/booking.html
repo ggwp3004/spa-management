@@ -2,25 +2,32 @@
 {% block title %}Đặt lịch - Lotus Spa{% endblock %}
 {% block page_title %}📅 Đặt lịch hẹn{% endblock %}
 {% block content %}
-<div style="display:grid;grid-template-columns:1fr 360px;gap:24px;">
+<div style="display:grid;grid-template-columns:1fr 340px;gap:24px;">
 
   <!-- LEFT: Steps -->
   <div>
     <!-- Step indicator -->
     <div style="display:flex;align-items:center;gap:0;margin-bottom:28px;">
-      {% for s,label in [('1','Chọn dịch vụ'),('2','Chọn ngày & giờ'),('3','Xác nhận')] %}
       <div style="display:flex;align-items:center;flex:1;">
-        <div id="step{{s}}ind" style="width:32px;height:32px;border-radius:50%;
-          background:{% if loop.index==1 %}var(--rose){% else %}var(--border){% endif %};
-          display:flex;align-items:center;justify-content:center;
-          color:{% if loop.index==1 %}#fff{% else %}var(--muted){% endif %};font-weight:700;font-size:13px;flex-shrink:0;">{{s}}</div>
-        <div style="font-size:12px;font-weight:600;margin-left:8px;color:{% if loop.index==1 %}var(--rose-dark){% else %}var(--muted){% endif %};" id="step{{s}}lbl">{{label}}</div>
-        {% if not loop.last %}<div style="flex:1;height:2px;background:var(--border);margin:0 12px;"></div>{% endif %}
+        <div id="step1ind" style="width:32px;height:32px;border-radius:50%;background:var(--rose);
+          display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0;">1</div>
+        <div style="font-size:12px;font-weight:600;margin-left:8px;color:var(--rose-dark);">Chọn dịch vụ</div>
+        <div style="flex:1;height:2px;background:var(--border);margin:0 12px;"></div>
       </div>
-      {% endfor %}
+      <div style="display:flex;align-items:center;flex:1;">
+        <div id="step2ind" style="width:32px;height:32px;border-radius:50%;background:var(--border);
+          display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:13px;flex-shrink:0;">2</div>
+        <div style="font-size:12px;font-weight:600;margin-left:8px;color:var(--muted);">Ngày & giờ</div>
+        <div style="flex:1;height:2px;background:var(--border);margin:0 12px;"></div>
+      </div>
+      <div style="display:flex;align-items:center;">
+        <div id="step3ind" style="width:32px;height:32px;border-radius:50%;background:var(--border);
+          display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:13px;flex-shrink:0;">3</div>
+        <div style="font-size:12px;font-weight:600;margin-left:8px;color:var(--muted);">Xác nhận</div>
+      </div>
     </div>
 
-    <!-- STEP 1: Services -->
+    <!-- STEP 1 -->
     <div id="step1">
       <div style="margin-bottom:16px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;" id="catFilters"></div>
@@ -30,29 +37,38 @@
       </div>
     </div>
 
-    <!-- STEP 2: Date & Time & Staff -->
+    <!-- STEP 2 -->
     <div id="step2" style="display:none;">
       <div class="card">
         <div class="card-body">
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label">Ngày hẹn *</label>
-              <input type="date" class="form-control" id="bkDate" onchange="updateSummary()">
+              <input type="date" class="form-control" id="bkDate" onchange="onDateTimeChange()">
             </div>
             <div class="form-group">
               <label class="form-label">Giờ hẹn *</label>
-              <select class="form-control" id="bkTime" onchange="updateSummary()">
+              <select class="form-control" id="bkTime" onchange="onDateTimeChange()">
                 <option value="">-- Chọn giờ --</option>
               </select>
             </div>
           </div>
+
+          <!-- Staff list - free first -->
           <div class="form-group">
-            <label class="form-label">Chuyên viên (tuỳ chọn)</label>
-            <select class="form-control" id="bkStaff"><option value="">-- Tự động phân công --</option></select>
+            <label class="form-label">Chuyên viên</label>
+            <div id="staffList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+              <div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:20px;">
+                Chọn ngày & giờ để xem chuyên viên rảnh
+              </div>
+            </div>
+            <input type="hidden" id="bkStaff" value="">
           </div>
+
           <div class="form-group">
             <label class="form-label">Ghi chú / Yêu cầu đặc biệt</label>
-            <textarea class="form-control" id="bkNotes" rows="3" placeholder="Ví dụ: Da nhạy cảm, không dùng tinh dầu hoa..."></textarea>
+            <textarea class="form-control" id="bkNotes" rows="3"
+              placeholder="VD: Da nhạy cảm, không dùng tinh dầu hoa..."></textarea>
           </div>
           <div style="display:flex;gap:10px;margin-top:6px;">
             <button class="btn btn-outline" onclick="goStep(1)"><i class="fas fa-arrow-left"></i> Quay lại</button>
@@ -62,7 +78,7 @@
       </div>
     </div>
 
-    <!-- STEP 3: Confirm -->
+    <!-- STEP 3 -->
     <div id="step3" style="display:none;">
       <div class="card">
         <div class="card-header"><div class="card-title">✅ Xác nhận đặt lịch</div></div>
@@ -85,137 +101,254 @@
         <div class="empty-state" style="padding:30px 0;">
           <i class="fas fa-spa"></i>
           <h3>Chọn dịch vụ</h3>
-          <p>để xem thông tin tóm tắt</p>
+          <p>để xem tóm tắt</p>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<style>
+.staff-card {
+  border:2px solid var(--border); border-radius:12px; padding:12px;
+  cursor:pointer; transition:all 0.2s; position:relative;
+}
+.staff-card:hover { border-color:var(--rose); background:var(--surface2); }
+.staff-card.selected { border-color:var(--rose); background:#FDF0EF; }
+.staff-card.busy { opacity:0.55; cursor:default; }
+.free-badge {
+  position:absolute; top:6px; right:6px;
+  background:#D1FAE5; color:#065F46;
+  font-size:9px; font-weight:700; padding:2px 6px; border-radius:10px;
+}
+.busy-badge {
+  position:absolute; top:6px; right:6px;
+  background:#FEE2E2; color:#991B1B;
+  font-size:9px; font-weight:700; padding:2px 6px; border-radius:10px;
+}
+.active-cat { background:var(--rose)!important; border-color:var(--rose)!important; color:#fff!important; }
+</style>
 {% endblock %}
+
 {% block scripts %}
 <script>
-let services=[], staffData=[], selectedService=null, currentStep=1;
+let services=[], staffData=[], selectedService=null, selectedStaffId=null;
 
-async function loadBookingData(){
-  const [sRes,stRes]=await Promise.all([fetch('/kh/api/services'),fetch('/kh/api/staff')]);
-  const sData=await sRes.json(); const stData=await stRes.json();
-  services=sData.services; staffData=stData.staff;
+function formatMoney(n) {
+  n = parseFloat(n)||0;
+  if (n >= 1000000) {
+    const tr = Math.floor(n/1000000);
+    const ng = Math.floor((n%1000000)/1000);
+    return ng > 0 ? `${tr} Triệu ${ng} Nghìn đồng` : `${tr} Triệu đồng`;
+  }
+  if (n >= 1000) return (n/1000).toFixed(0) + ' Nghìn đồng';
+  return n.toLocaleString('vi-VN') + ' đồng';
+}
+
+async function loadBookingData() {
+  const [sRes, stRes] = await Promise.all([
+    fetch('/kh/api/services'), fetch('/api/staff/')
+  ]);
+  const sData  = await sRes.json();
+  const stData = await stRes.json();
+  services  = sData.services;
+  staffData = stData.staff;
 
   // Category filters
-  const cats=sData.categories;
-  document.getElementById('catFilters').innerHTML=
-    `<button class="btn btn-outline btn-sm active-cat" onclick="filterCat(this,'')" style="border-radius:20px;">Tất cả</button>`+
-    cats.map(c=>`<button class="btn btn-outline btn-sm" onclick="filterCat(this,${c.id})" style="border-radius:20px;">${c.icon} ${c.name}</button>`).join('');
+  const cats = sData.categories;
+  document.getElementById('catFilters').innerHTML =
+    `<button class="btn btn-outline btn-sm active-cat" onclick="filterCat(this,'')" style="border-radius:20px;">Tất cả</button>` +
+    cats.map(c => `<button class="btn btn-outline btn-sm" onclick="filterCat(this,${c.id})"
+      style="border-radius:20px;">${c.icon} ${c.name}</button>`).join('');
 
   renderServices('');
 
-  // Staff options
-  const stSel=document.getElementById('bkStaff');
-  staffData.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=`${s.full_name} - ${s.specialization} ⭐${s.rating}`;stSel.appendChild(o);});
-
-  // Time slots
-  const tSel=document.getElementById('bkTime');
-  for(let h=8;h<21;h++) for(let m of[0,30]){const t=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;tSel.innerHTML+=`<option value="${t}">${t}</option>`;}
-  tSel.innerHTML+='<option value="21:00">21:00</option>';
+  // Time slots 8:00 - 21:00
+  const tSel = document.getElementById('bkTime');
+  for (let h=8; h<21; h++) {
+    for (let m of [0,30]) {
+      const t = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+      tSel.innerHTML += `<option value="${t}">${t}</option>`;
+    }
+  }
+  tSel.innerHTML += '<option value="21:00">21:00</option>';
 
   // Default date = today, min = today
   const todayStr = new Date().toISOString().split('T')[0];
-  const dateEl = document.getElementById('bkDate');
-  dateEl.value = todayStr;
-  dateEl.min   = todayStr;
+  const dateEl   = document.getElementById('bkDate');
+  dateEl.value   = todayStr;
+  dateEl.min     = todayStr;
 }
 
-function filterCat(btn, catId){
-  document.querySelectorAll('.active-cat').forEach(b=>b.classList.remove('active-cat'));
+function filterCat(btn, catId) {
+  document.querySelectorAll('.active-cat').forEach(b => b.classList.remove('active-cat'));
   btn.classList.add('active-cat');
   renderServices(catId);
 }
 
-function renderServices(catId){
-  const list = catId ? services.filter(s=>s.category_id==catId) : services;
-  const grid=document.getElementById('serviceGrid');
-  grid.innerHTML=list.map(s=>`
+function renderServices(catId) {
+  const list = catId ? services.filter(s => s.category_id == catId) : services;
+  const grid = document.getElementById('serviceGrid');
+  grid.innerHTML = list.map(s => `
     <div onclick="selectService(${s.id})" style="background:var(--surface);border-radius:14px;
       padding:18px;border:2px solid ${selectedService?.id==s.id?'var(--rose)':'var(--border)'};
       cursor:pointer;transition:all 0.2s;box-shadow:var(--shadow);"
       onmouseenter="this.style.borderColor='var(--rose)';this.style.transform='translateY(-2px)'"
-      onmouseleave="this.style.borderColor='${selectedService?.id==s.id?'var(--rose)':'var(--border)'}';this.style.transform=''">
+      onmouseleave="this.style.borderColor='${selectedService?.id==s.id?'var(--rose)':'var(--border)'
+      }';this.style.transform=''">
       <div style="font-size:22px;margin-bottom:8px;">${s.category_icon||'💆'}</div>
       <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${s.name}</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;">${s.description||''}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <div>
-          ${s.discount_price?`<div style="font-size:16px;font-weight:700;color:var(--rose);">${formatMoney(s.discount_price)}</div>
-          <div style="font-size:11px;color:var(--muted);text-decoration:line-through;">${formatMoney(s.price)}</div>`
-          :`<div style="font-size:16px;font-weight:700;color:var(--rose-dark);">${formatMoney(s.price)}</div>`}
+          ${s.discount_price
+            ? `<div style="font-size:15px;font-weight:700;color:var(--rose);">${formatMoney(s.discount_price)}</div>
+               <div style="font-size:11px;color:var(--muted);text-decoration:line-through;">${formatMoney(s.price)}</div>`
+            : `<div style="font-size:15px;font-weight:700;color:var(--rose-dark);">${formatMoney(s.price)}</div>`}
         </div>
-        <div style="font-size:11px;color:var(--muted);background:var(--surface2);padding:4px 9px;border-radius:20px;">⏱ ${s.duration}p</div>
+        <div style="font-size:11px;color:var(--muted);background:var(--surface2);padding:4px 9px;border-radius:20px;">
+          ⏱ ${s.duration}p
+        </div>
       </div>
-      ${s.rating_info?.count?`<div style="margin-top:8px;font-size:11px;color:#FBBF24;">⭐ ${s.rating_info.avg} (${s.rating_info.count} đánh giá)</div>`:''}
+      ${s.rating_info?.count ? `<div style="margin-top:8px;font-size:11px;color:#FBBF24;">
+        ⭐ ${s.rating_info.avg} (${s.rating_info.count} đánh giá)</div>` : ''}
     </div>
   `).join('');
 }
 
-function selectService(id){
-  selectedService=services.find(s=>s.id===id);
-  renderServices(document.querySelector('.active-cat')?.textContent.includes('Tất cả')?'':null);
+function selectService(id) {
+  selectedService = services.find(s => s.id === id);
+  renderServices(document.querySelector('.active-cat')?.dataset?.cat || '');
   updateSummary();
   goStep(2);
 }
 
-function goStep(n){
-  [1,2,3].forEach(i=>{
-    document.getElementById('step'+i).style.display=i===n?'':'none';
-    const ind=document.getElementById('step'+i+'ind');
-    ind.style.background=i<=n?'var(--rose)':'var(--border)';
-    ind.style.color=i<=n?'#fff':'var(--muted)';
+function goStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('step'+i).style.display = i===n ? '' : 'none';
+    const ind = document.getElementById('step'+i+'ind');
+    ind.style.background = i<=n ? 'var(--rose)' : 'var(--border)';
+    ind.style.color      = i<=n ? '#fff'         : 'var(--muted)';
   });
-  currentStep=n;
-  if(n===3) buildConfirm();
+  if (n===3) buildConfirm();
 }
 
-function updateSummary(){
-  const panel=document.getElementById('summaryPanel');
-  if(!selectedService){return;}
-  const price=selectedService.discount_price||selectedService.price;
-  const date=document.getElementById('bkDate')?.value||'—';
-  const time=document.getElementById('bkTime')?.value||'—';
-  const staff=staffData.find(s=>s.id==document.getElementById('bkStaff')?.value);
-  panel.innerHTML=`
+async function onDateTimeChange() {
+  updateSummary();
+  await loadAvailableStaff();
+}
+
+async function loadAvailableStaff() {
+  const date = document.getElementById('bkDate').value;
+  const time = document.getElementById('bkTime').value;
+  if (!date || !time || !selectedService) return;
+
+  // Calculate end time
+  const startDt = new Date(`2000-01-01T${time}`);
+  const endDt   = new Date(startDt.getTime() + selectedService.duration * 60000);
+  const endTime = `${String(endDt.getHours()).padStart(2,'0')}:${String(endDt.getMinutes()).padStart(2,'0')}`;
+
+  const params = new URLSearchParams({date, start_time: time, end_time: endTime});
+  const res    = await fetch(`/api/staff/available?${params}`);
+  const data   = await res.json();
+
+  const staffList = document.getElementById('staffList');
+  staffList.innerHTML = `
+    <div style="grid-column:1/-1;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        🟢 Rảnh = sắp xếp đặt ngay &nbsp;|&nbsp; 🔴 Bận = đã có lịch hẹn
+      </div>
+    </div>
+    <div class="staff-card ${selectedStaffId===null?'selected':''}" onclick="selectStaff(null,this)"
+      style="border:2px solid ${selectedStaffId===null?'var(--rose)':'var(--border)'};
+        border-radius:12px;padding:12px;cursor:pointer;transition:all 0.2s;">
+      <div style="font-weight:600;font-size:13px;">🤝 Tự động phân công</div>
+      <div style="font-size:11px;color:var(--muted);">Hệ thống chọn chuyên viên phù hợp</div>
+      ${selectedStaffId===null?'<div class="free-badge">✓ Đã chọn</div>':''}
+    </div>
+    ${data.staff.map(s => `
+      <div class="staff-card ${s.is_free?'':'busy'} ${selectedStaffId===s.id?'selected':''}"
+        onclick="${s.is_free?`selectStaff(${s.id},this)`:''}"
+        style="border:2px solid ${selectedStaffId===s.id?'var(--rose)':'var(--border)'};">
+        <div style="font-weight:600;font-size:13px;">${s.full_name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${s.specialization||''}</div>
+        <div style="font-size:11px;color:#F59E0B;margin-top:2px;">⭐ ${s.rating?.toFixed(1)||'5.0'}</div>
+        <div class="${s.is_free?'free-badge':'busy-badge'}">${s.is_free?'🟢 Rảnh':'🔴 Bận'}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function selectStaff(id, el) {
+  selectedStaffId = id;
+  document.getElementById('bkStaff').value = id || '';
+  document.querySelectorAll('.staff-card').forEach(c => {
+    c.classList.remove('selected');
+    c.style.borderColor = 'var(--border)';
+    const badge = c.querySelector('.free-badge');
+    if (badge && badge.textContent.includes('Đã chọn')) badge.remove();
+  });
+  el.classList.add('selected');
+  el.style.borderColor = 'var(--rose)';
+  updateSummary();
+}
+
+function updateSummary() {
+  if (!selectedService) return;
+  const price = parseFloat(selectedService.discount_price || selectedService.price);
+  const date  = document.getElementById('bkDate')?.value || '';
+  const time  = document.getElementById('bkTime')?.value || '';
+  const staff = staffData.find(s => s.id == selectedStaffId);
+
+  document.getElementById('summaryPanel').innerHTML = `
     <div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);">
       <div style="font-size:22px;margin-bottom:6px;">${selectedService.category_icon||'💆'}</div>
       <div style="font-weight:700;font-size:15px;">${selectedService.name}</div>
       <div style="font-size:12px;color:var(--muted);">⏱ ${selectedService.duration} phút</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
-      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Ngày:</span><strong>${date?new Date(date).toLocaleDateString('vi-VN'):'Chưa chọn'}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Giờ:</span><strong>${time||'Chưa chọn'}</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Chuyên viên:</span><strong>${staff?staff.full_name:'Tự động'}</strong></div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="color:var(--muted);">Ngày:</span>
+        <strong>${date ? new Date(date+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'numeric',month:'numeric'}) : 'Chưa chọn'}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="color:var(--muted);">Giờ:</span>
+        <strong>${time || 'Chưa chọn'}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="color:var(--muted);">Chuyên viên:</span>
+        <strong>${staff ? staff.full_name : 'Tự động'}</strong>
+      </div>
     </div>
     <div style="margin-top:16px;padding:12px;background:var(--gold-light);border-radius:12px;text-align:center;">
       <div style="font-size:11px;color:var(--muted);">Thành tiền</div>
-      <div style="font-size:24px;font-weight:700;color:var(--rose-dark);">${formatMoney(price)}</div>
+      <div style="font-size:18px;font-weight:700;color:var(--rose-dark);">${formatMoney(price)}</div>
     </div>
   `;
 }
 
-function buildConfirm(){
-  const price=selectedService.discount_price||selectedService.price;
-  const date=document.getElementById('bkDate').value;
-  const time=document.getElementById('bkTime').value;
-  const staff=staffData.find(s=>s.id==document.getElementById('bkStaff').value);
-  const notes=document.getElementById('bkNotes').value;
-  document.getElementById('confirmBody').innerHTML=`
-    <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;">
-      <div style="background:var(--surface2);border-radius:12px;padding:16px;border:1px solid var(--border);">
-        <div style="font-size:16px;font-weight:700;margin-bottom:4px;">${selectedService.name}</div>
-        <div style="color:var(--muted);font-size:12px;">${selectedService.duration} phút · ${selectedService.category_name}</div>
+function buildConfirm() {
+  const price = parseFloat(selectedService.discount_price || selectedService.price);
+  const date  = document.getElementById('bkDate').value;
+  const time  = document.getElementById('bkTime').value;
+  const staff = staffData.find(s => s.id == selectedStaffId);
+  const notes = document.getElementById('bkNotes').value;
+
+  document.getElementById('confirmBody').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+      <div style="background:var(--surface2);border-radius:12px;padding:14px;border:1px solid var(--border);">
+        <div style="font-size:15px;font-weight:700;">${selectedService.name}</div>
+        <div style="color:var(--muted);font-size:12px;">${selectedService.duration} phút</div>
       </div>
-      ${[['📅 Ngày',new Date(date).toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})],
-         ['⏰ Giờ bắt đầu',time],['👩‍⚕️ Chuyên viên',staff?staff.full_name:'Tự động phân công'],
-         ['📝 Ghi chú',notes||'Không có']].map(([k,v])=>
-        `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-          <span style="color:var(--muted);">${k}</span><strong>${v}</strong></div>`).join('')}
+      ${[
+        ['📅 Ngày', date ? new Date(date+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '—'],
+        ['⏰ Giờ bắt đầu', time],
+        ['👩‍⚕️ Chuyên viên', staff ? staff.full_name : 'Tự động phân công'],
+        ['📝 Ghi chú', notes || 'Không có'],
+      ].map(([k,v]) => `
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);">${k}</span><strong>${v}</strong>
+        </div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:16px;">
         <span style="color:var(--muted);">Tổng tiền</span>
         <strong style="color:var(--rose-dark);font-size:20px;">${formatMoney(price)}</strong>
@@ -223,25 +356,34 @@ function buildConfirm(){
     </div>`;
 }
 
-async function submitBooking(){
-  const date=document.getElementById('bkDate').value;
-  const time=document.getElementById('bkTime').value;
-  if(!date||!time){showToast('Vui lòng chọn ngày và giờ!','error');goStep(2);return;}
+async function submitBooking() {
+  const date = document.getElementById('bkDate').value;
+  const time = document.getElementById('bkTime').value;
+  if (!date || !time) { showToast('Vui lòng chọn ngày và giờ!', 'error'); goStep(2); return; }
 
-  const btn=document.querySelector('#step3 .btn-primary');
-  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Đang đặt lịch...';
+  const btn = document.querySelector('#step3 .btn-primary');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang đặt lịch...';
 
-  const res=await fetch('/kh/api/book',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({service_id:selectedService.id,appointment_date:date,start_time:time,
-      staff_id:document.getElementById('bkStaff').value||null,
-      notes:document.getElementById('bkNotes').value})});
-  const data=await res.json();
-  if(data.success){
+  const res  = await fetch('/kh/api/book', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      service_id:       selectedService.id,
+      appointment_date: date,
+      start_time:       time,
+      staff_id:         selectedStaffId || null,
+      notes:            document.getElementById('bkNotes').value,
+    })
+  });
+  const data = await res.json();
+
+  if (data.success) {
     showToast('Đặt lịch thành công! 🎉');
-    setTimeout(()=>window.location.href=`/kh/payment/${data.appointment_id}`,1000);
+    setTimeout(() => window.location.href = `/kh/payment/${data.appointment_id}`, 1000);
   } else {
-    showToast(data.message||'Lỗi đặt lịch!','error');
-    btn.disabled=false; btn.innerHTML='<i class="fas fa-check-circle"></i> Xác nhận đặt lịch';
+    showToast(data.message || 'Lỗi đặt lịch!', 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-check-circle"></i> Xác nhận đặt lịch';
   }
 }
 

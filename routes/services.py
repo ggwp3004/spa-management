@@ -28,7 +28,7 @@ def get_services():
     """
     params = []
     if category_id:
-        query += " AND s.category_id=?"
+        query += " AND s.category_id=%s"
         params.append(category_id)
     
     query += " ORDER BY sc.id, s.price"
@@ -50,7 +50,7 @@ def create_service():
     
     db.execute("""
         INSERT INTO services (category_id, name, description, duration, price, discount_price)
-        VALUES (?,?,?,?,?,?)
+        VALUES (%s,%s,%s,%s,%s,%s)
     """, (data['category_id'], data['name'], data.get('description'),
           data['duration'], data['price'], data.get('discount_price')))
     db.commit()
@@ -63,8 +63,8 @@ def update_service(service_id):
     db = get_db()
     data = request.get_json()
     db.execute("""
-        UPDATE services SET category_id=?, name=?, description=?, duration=?, 
-        price=?, discount_price=? WHERE id=?
+        UPDATE services SET category_id=%s, name=%s, description=%s, duration=%s, 
+        price=%s, discount_price=%s WHERE id=%s
     """, (data['category_id'], data['name'], data.get('description'),
           data['duration'], data['price'], data.get('discount_price'), service_id))
     db.commit()
@@ -75,6 +75,6 @@ def update_service(service_id):
 @login_required
 def delete_service(service_id):
     db = get_db()
-    db.execute("UPDATE services SET is_active=0 WHERE id=?", (service_id,))
+    db.execute("UPDATE services SET is_active=0 WHERE id=%s", (service_id,))
     db.commit()
     return jsonify({'success': True})
